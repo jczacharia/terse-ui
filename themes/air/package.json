@@ -1,0 +1,8 @@
+{
+  "name": "@terse-ui/theme-air",
+  "version": "0.0.1",
+  "peerDependencies": {
+    "@terse-ui/core": "workspace:*"
+  },
+  "sideEffects": false
+}

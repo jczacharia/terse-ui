@@ -1,15 +1,35 @@
+import type { ApplicationConfig } from '@angular/core';
 import {
-  ApplicationConfig,
+  ErrorHandler,
   provideBrowserGlobalErrorListeners,
-  provideZoneChangeDetection,
+  provideZonelessChangeDetection,
 } from '@angular/core';
+import { provideClientHydration, withIncrementalHydration } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { appRoutes } from './app.routes';
+import { Btn, provideBaseCfg } from '@terse-ui/core';
+import { AppErrorHandler } from './app-error-handler';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideZonelessChangeDetection(),
+    { provide: ErrorHandler, useClass: AppErrorHandler },
     provideBrowserGlobalErrorListeners(),
-    provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(appRoutes),
+    provideClientHydration(withIncrementalHydration()),
+    provideBaseCfg(Btn, () => ({
+      styles: {
+        base: 'p-4',
+      },
+    })),
+    provideRouter([
+      {
+        path: 'btn',
+        loadComponent: () => import('./btn/btn-page'),
+      },
+      {
+        path: 'playground',
+        loadComponent: () => import('./playground/playground-page'),
+      },
+      { path: '', redirectTo: 'btn', pathMatch: 'full' },
+    ]),
   ],
 };

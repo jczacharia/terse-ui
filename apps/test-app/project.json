@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/test-app/src",
-  "tags": [],
+  "tags": ["app"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -12,7 +12,7 @@
       "options": {
         "outputPath": "dist/apps/test-app",
         "browser": "apps/test-app/src/main.ts",
-        "polyfills": ["zone.js"],
+        "polyfills": [],
         "tsConfig": "apps/test-app/tsconfig.app.json",
         "assets": [
           {
@@ -20,7 +20,12 @@
             "input": "apps/test-app/public"
           }
         ],
-        "styles": ["apps/test-app/src/styles.css"]
+        "styles": ["apps/test-app/src/styles.css"],
+        "server": "apps/test-app/src/main.server.ts",
+        "outputMode": "server",
+        "ssr": {
+          "entry": "apps/test-app/src/server.ts"
+        }
       },
       "configurations": {
         "production": {
@@ -57,7 +62,10 @@
           "buildTarget": "test-app:build:development"
         }
       },
-      "defaultConfiguration": "development"
+      "defaultConfiguration": "development",
+      "options": {
+        "hmr": false
+      }
     },
     "extract-i18n": {
       "executor": "@angular/build:extract-i18n",

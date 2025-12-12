@@ -1,0 +1,14 @@
+{
+  "editor.codeActionsOnSave": { "source.fixAll.eslint": "explicit" },
+  "editor.rulers": [100],
+  "tailwindCSS.classFunctions": ["clsx", "cva", "cx", "cn", "provideBaseCfg"],
+  "tailwindCSS.experimental.classRegex": [
+    "(?:class|className)\\s*[=:]\\s*['\"`]([^'\"`]*)['\"`]",
+    "(?:cva|cn|cx|clsx|useCnObj|provideBaseCfg)\\s*\\([^)]*['\"`]([^'\"`]*)['\"`]"
+  ],
+  "typescript.preferences.autoImportFileExcludePatterns": [],
+  "typescript.preferences.importModuleSpecifier": "project-relative",
+  "typescript.suggest.includeAutomaticOptionalChainCompletions": true,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "cSpell.words": ["Cfgs", "focusability", "ngxtension"]
+}

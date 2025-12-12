@@ -1,0 +1,126 @@
+---
+alwaysApply: true
+---
+
+# Angular Signals in Templates
+
+## Rule
+
+**Always use Angular signals for any value bound in a template.** Never use mutable class properties directly in Angular templates.
+
+## Why
+
+1. **OnPush Change Detection**: Components using `ChangeDetectionStrategy.OnPush` (which should be all components) require signals or immutable inputs to trigger change detection properly.
+
+2. **Predictable Updates**: Signals provide a clear, reactive data flow that Angular can track automatically.
+
+3. **Performance**: Angular's signal-based change detection is more efficient than zone.js-based detection.
+
+4. **Consistency**: Using signals everywhere creates a consistent, predictable codebase.
+
+## Examples
+
+### ❌ Bad - Mutable property in template
+
+```typescript
+@Component({
+  template: `<button [disabled]="isDisabled">Click</button>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MyComponent {
+  isDisabled = false; // ❌ Mutable property won't trigger CD in OnPush
+}
+```
+
+### ✅ Good - Signal input in template
+
+```typescript
+@Component({
+  template: `<button [disabled]="isDisabled()">Click</button>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MyComponent {
+  readonly isDisabled = input(false); // ✅ Signal input
+}
+```
+
+### ✅ Good - Signal for internal state
+
+```typescript
+@Component({
+  template: `<span>Count: {{ count() }}</span>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MyComponent {
+  readonly count = signal(0); // ✅ Writable signal for internal state
+
+  increment() {
+    this.count.update((c) => c + 1);
+  }
+}
+```
+
+### ✅ Good - Computed for derived values
+
+```typescript
+@Component({
+  template: `<span>{{ fullName() }}</span>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class MyComponent {
+  readonly firstName = input.required<string>();
+  readonly lastName = input.required<string>();
+  readonly fullName = computed(() => `${this.firstName()} ${this.lastName()}`); // ✅ Computed
+}
+```
+
+## In Tests
+
+The same rule applies to test harness components:
+
+### ❌ Bad
+
+```typescript
+@Component({
+  template: `<my-btn [disabled]="isDisabled">Click</my-btn>`,
+})
+class TestHarness {
+  isDisabled = false; // ❌ Won't work with OnPush
+}
+
+fixture.componentInstance.isDisabled = true; // ❌ Won't trigger CD
+fixture.detectChanges();
+```
+
+### ✅ Good
+
+```typescript
+@Component({
+  template: `<my-btn [disabled]="isDisabled()">Click</my-btn>`,
+})
+class TestHarness {
+  readonly isDisabled = input(false); // ✅ Signal input
+}
+
+const { fixture, inputs } = setupComponentHarness(TestHarness, {
+  initialInputs: { isDisabled: false },
+});
+
+inputs.isDisabled.set(true); // ✅ Proper signal update
+fixture.detectChanges();
+```
+
+## Exceptions
+
+- **Event handler state**: Properties that are only mutated (not read in template) can be plain properties:
+
+  ```typescript
+  class TestHarness {
+    clickCount = 0; // ✅ OK - only mutated in event handler, not bound in template
+    increment() {
+      this.clickCount++;
+    }
+  }
+  ```
+
+- **Static values**: Truly static values that never change can be plain properties, but prefer `readonly` with direct assignment.
