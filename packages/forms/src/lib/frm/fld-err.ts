@@ -66,7 +66,7 @@ export class FldErr<T> extends Base {
   /** The generated error container ID. */
   readonly errorId = computed(
     () =>
-      `${this.fldRt.fieldId()}-fldErr-${this.fldRt.fldErrs().findIndex((err) => err === this) + 1}`,
+      `${this.fldRt.fieldId()}.fldErr.${this.fldRt.fldErrs().findIndex((err) => err === this) + 1}`,
   );
 
   /** The current state of the field. */

@@ -54,7 +54,7 @@ export class Fdr<T = unknown> extends Base {
   /** The field name from Angular Signal Forms. */
   readonly fieldName = computed(() => this.fld().fieldName());
 
-  readonly fdrId = computed(() => `${this.fieldName()}-fdr`);
+  readonly fdrId = computed(() => `${this.fieldName()}.fdr`);
 
   /** The field tree node for this field. */
   readonly field = computed(() => this.fld().field());

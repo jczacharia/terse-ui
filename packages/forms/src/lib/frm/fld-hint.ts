@@ -39,7 +39,7 @@ export class FldHint<T> extends Base {
   /** The generated hint container ID. */
   readonly hintId = computed(
     () =>
-      `${this.fldRt.fieldId()}-fldHint-${this.fldRt.fldHints().findIndex((hint) => hint === this) + 1}`,
+      `${this.fldRt.fieldId()}.fldHint.${this.fldRt.fldHints().findIndex((hint) => hint === this) + 1}`,
   );
 
   /** The current state of the field. */
