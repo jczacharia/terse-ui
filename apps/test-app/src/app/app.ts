@@ -9,13 +9,13 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { provideBaseCfg } from '@terse-ui/core';
+import { Btn, provideBaseCfg } from '@terse-ui/core';
 import { Fdr, Fld, FldErr, FldHint, Frm, Lbl } from '@terse-ui/forms';
 type Model = { name: string; email: string; age: number; birthday: Date };
 
 @Component({
   selector: 'test-root',
-  imports: [Field, Fdr, Fld, FldErr, FldHint, Frm, Lbl],
+  imports: [Field, Fdr, Fld, FldErr, FldHint, Frm, Lbl, Btn],
   providers: [
     provideBaseCfg(Frm, () => ({
       styles: {
@@ -45,6 +45,11 @@ type Model = { name: string; email: string; age: number; birthday: Date };
     provideBaseCfg(Fdr, () => ({
       styles: {
         base: 'flex flex-col gap-2',
+      },
+    })),
+    provideBaseCfg(Btn, () => ({
+      styles: {
+        base: 'cursor-pointer rounded-md bg-blue-500 px-4 py-2 text-white hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-50',
       },
     })),
   ],
@@ -86,7 +91,7 @@ type Model = { name: string; email: string; age: number; birthday: Date };
         }
       </div>
 
-      <button type="submit">Submit</button>
+      <button btn type="submit">Submit</button>
     </form>
   `,
   styles: [],

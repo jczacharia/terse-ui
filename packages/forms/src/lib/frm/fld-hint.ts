@@ -1,4 +1,4 @@
-import { computed, Directive, inject } from '@angular/core';
+import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
 import { Base } from '@terse-ui/core';
 import { Fdr } from './fdr';
 
@@ -28,6 +28,8 @@ import { Fdr } from './fdr';
   selector: '[fldHint]',
   host: {
     '[id]': 'hintId()',
+    '[attr.aria-hidden]': 'show() ? null : "true"',
+    '[style.display]': 'show() ? null : "none"',
   },
 })
 export class FldHint<T> extends Base {
@@ -35,11 +37,20 @@ export class FldHint<T> extends Base {
   protected readonly fldRt = inject<Fdr<T>>(Fdr);
 
   /** The generated hint container ID. */
-  readonly hintId = computed(() => this.fldRt.hintId());
+  readonly hintId = computed(
+    () =>
+      `${this.fldRt.fieldId()}-fldHint-${this.fldRt.fldHints().findIndex((hint) => hint === this) + 1}`,
+  );
 
   /** The current state of the field. */
   readonly state = computed(() => this.fldRt.state());
 
   /** The current value of the field. */
   readonly value = computed(() => this.state().value());
+
+  /** Whether to hide the hint when there are errors. */
+  readonly hideWhenErrors = input(true, { transform: booleanAttribute });
+
+  /** Whether to show the hint. */
+  readonly show = computed(() => (this.hideWhenErrors() ? !this.fldRt.anyShownErrors() : true));
 }

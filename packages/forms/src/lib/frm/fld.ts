@@ -228,5 +228,5 @@ export class Fld<T = unknown> extends Base {
   // ─────────────────────────────────────────────────────────────────────────
 
   /** Whether errors should be displayed (invalid + touched). */
-  readonly showErrors = computed(() => this.fldRt.showErrors());
+  readonly anyShownErrors = computed(() => this.fldRt.anyShownErrors());
 }

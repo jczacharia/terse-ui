@@ -8,4 +8,3 @@ export { FldErr } from './fld-err';
 export { FldHint } from './fld-hint';
 export { Frm } from './frm';
 export { Lbl } from './lbl';
-export { generateId, resetIdCounter } from './utils';

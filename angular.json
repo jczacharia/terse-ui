@@ -124,7 +124,10 @@
               "buildTarget": "test-app:build:development"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "development",
+          "options": {
+            "hmr": false
+          }
         },
         "test": {
           "builder": "@angular/build:unit-test",

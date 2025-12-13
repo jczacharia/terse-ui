@@ -44,6 +44,8 @@ describe('Fdr', () => {
 
   const getFld = () => harness.debugElement.query(By.directive(Fld));
   const getInput = () => getFld().nativeElement as HTMLInputElement;
+  const getFldErr = (i:number) => harness.debugElement.queryAll(By.directive(FldErr))[i];
+  const getFldHint = (i:number) => harness.debugElement.queryAll(By.directive(FldHint))[i];
 
   beforeEach(async () => {
     harness = await render(FdrTestHarness);
@@ -52,22 +54,22 @@ describe('Fdr', () => {
   describe('ID generation', () => {
     it('should generate a unique root ID', () => {
       const fdr = getFdr();
-      expect(fdr.rootId()).toMatch(/^fdr-\d+$/);
+      expect(fdr.fdrId()).toMatch(getFld().injector.get<Fld<string>>(Fld).fieldId());
     });
 
     it('should generate field ID from root ID', () => {
       const fdr = getFdr();
-      expect(fdr.fieldId()).toBe(`${fdr.rootId()}-field`);
+      expect(fdr.fieldId()).toBe(getFld().injector.get<Fld<string>>(Fld).fieldId());
     });
 
     it('should generate error ID from root ID', () => {
       const fdr = getFdr();
-      expect(fdr.errorId()).toBe(`${fdr.rootId()}-error`);
+      expect(getFldErr(0).nativeElement.id).toBe(fdr.fldErrs()[0].errorId());
     });
 
     it('should generate hint ID from root ID', () => {
       const fdr = getFdr();
-      expect(fdr.hintId()).toBe(`${fdr.rootId()}-hint`);
+      expect(getFldHint(0).nativeElement.id).toBe(fdr.fldHints()[0].hintId());
     });
   });
 
@@ -79,12 +81,12 @@ describe('Fdr', () => {
 
     it('should find error directives', () => {
       const fdr = getFdr();
-      expect(fdr.errors().length).toBe(1);
+      expect(fdr.fldErrs().length).toBe(1);
     });
 
     it('should find hint directives', () => {
       const fdr = getFdr();
-      expect(fdr.hints().length).toBe(1);
+      expect(fdr.fldHints().length).toBe(1);
     });
   });
 
@@ -129,7 +131,7 @@ describe('Fdr', () => {
   describe('showErrors', () => {
     it('should not show errors before touch', () => {
       const fdr = getFdr();
-      expect(fdr.showErrors()).toBe(false);
+      expect(fdr.anyShownErrors()).toBe(false);
     });
 
     it('should show errors after touch when invalid', async () => {
@@ -141,7 +143,7 @@ describe('Fdr', () => {
       await harness.fixture.whenStable();
       harness.fixture.detectChanges();
 
-      expect(fdr.showErrors()).toBe(true);
+      expect(fdr.anyShownErrors()).toBe(true);
     });
 
     it('should not show errors after touch when valid', async () => {
@@ -155,7 +157,7 @@ describe('Fdr', () => {
       await harness.fixture.whenStable();
       harness.fixture.detectChanges();
 
-      expect(fdr.showErrors()).toBe(false);
+      expect(fdr.anyShownErrors()).toBe(false);
     });
   });
 
@@ -163,13 +165,13 @@ describe('Fdr', () => {
     it('should include hint ID when hints are present', () => {
       const fdr = getFdr();
       const ariaDescribedBy = fdr.ariaDescribedBy();
-      expect(ariaDescribedBy).toContain(fdr.hintId());
+      expect(ariaDescribedBy).toContain(getFldHint(0).nativeElement.id);
     });
 
     it('should not include error ID before touch', () => {
       const fdr = getFdr();
       const ariaDescribedBy = fdr.ariaDescribedBy();
-      expect(ariaDescribedBy).not.toContain(fdr.errorId());
+      expect(ariaDescribedBy).not.toContain(getFldErr(0).nativeElement.id);
     });
 
     it('should include error ID when errors are visible', async () => {
@@ -182,7 +184,7 @@ describe('Fdr', () => {
       harness.fixture.detectChanges();
 
       const ariaDescribedBy = fdr.ariaDescribedBy();
-      expect(ariaDescribedBy).toContain(fdr.errorId());
+      expect(ariaDescribedBy).toContain(getFldErr(0).nativeElement.id);
     });
   });
 });

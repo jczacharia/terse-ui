@@ -7,6 +7,7 @@ import {
   inject,
   input,
   isDevMode,
+  model,
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -48,6 +49,7 @@ import { Base } from '../base';
   selector: '[btn]',
   host: {
     '[attr.role]': 'roleAttr()',
+    '[attr.type]': 'typeAttr()',
     '[attr.tabindex]': 'tabIndexAttr()',
     '[attr.aria-disabled]': 'ariaDisabledAttr()',
     '[attr.disabled]': 'disabledAttr()',
@@ -85,6 +87,14 @@ export class Btn extends Base {
         : undefined,
     });
   }
+
+  readonly type = input<string | null>(this.getAttr('type'));
+  readonly typeAttr = computed(() => {
+    if (this.type() != null) {
+      return this.type();
+    }
+    return 'button';
+  });
 
   /**
    * Sets `role="button"` on non-semantic elements to convey button semantics to AT.
@@ -165,7 +175,7 @@ export class Btn extends Base {
   });
 
   /** Whether the button is disabled. */
-  readonly disabled = input(false);
+  readonly disabled = model(false);
 
   /**
    * When true, keeps the button focusable and in the tab order even when disabled.

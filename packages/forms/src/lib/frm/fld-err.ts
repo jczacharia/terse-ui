@@ -1,4 +1,4 @@
-import { computed, Directive, inject, input } from '@angular/core';
+import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
 import { ValidationError } from '@angular/forms/signals';
 import { Base } from '@terse-ui/core';
 import { Fdr } from './fdr';
@@ -43,6 +43,8 @@ import { Fdr } from './fdr';
     '[id]': 'errorId()',
     '[attr.role]': '"alert"',
     '[attr.aria-atomic]': '"true"',
+    '[attr.aria-hidden]': 'show() ? null : "true"',
+    '[style.display]': 'show() ? null : "none"',
   },
 })
 export class FldErr<T> extends Base {
@@ -62,8 +64,17 @@ export class FldErr<T> extends Base {
   readonly message = computed(() => this.fldErr().message);
 
   /** The generated error container ID. */
-  readonly errorId = computed(() => this.fldRt.errorId());
+  readonly errorId = computed(
+    () =>
+      `${this.fldRt.fieldId()}-fldErr-${this.fldRt.fldErrs().findIndex((err) => err === this) + 1}`,
+  );
 
   /** The current state of the field. */
   readonly state = computed(() => this.fldRt.state());
+
+  /** Whether to show the error only after the field has been touched. */
+  readonly showOnlyAfterTouched = input(true, { transform: booleanAttribute });
+
+  /** Whether to show the error. */
+  readonly show = computed(() => (this.showOnlyAfterTouched() ? this.state().touched() : true));
 }

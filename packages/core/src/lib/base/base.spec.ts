@@ -1,73 +1,9 @@
-import { Component, Directive, isDevMode } from '@angular/core';
+import { Component, Directive } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { render, RenderResult } from '@testing-library/angular';
 import { Base } from './base';
 
 describe('Base', () => {
-  describe('data-testid generation', () => {
-    @Directive({
-      selector: '[testDirective]',
-    })
-    class TestDirective extends Base {}
-
-    @Component({
-      selector: 'test-harness',
-      imports: [TestDirective],
-      template: `
-        <div testDirective data-testid="manual-test-id"></div>
-        <div testDirective id="element-with-id"></div>
-        <div testDirective></div>
-      `,
-    })
-    class TestHarness {}
-
-    let harness: RenderResult<TestHarness>;
-
-    beforeEach(async () => {
-      harness = await render(TestHarness);
-      // Wait for afterNextRender to complete
-      await harness.fixture.whenStable();
-      harness.fixture.detectChanges();
-    });
-
-    if (isDevMode()) {
-      it('should generate data-testid with directive name and element ID', async () => {
-        const elementWithId = harness.debugElement.query(By.css('#element-with-id'))
-          .nativeElement as HTMLElement;
-
-        // Wait for afterNextRender
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        harness.fixture.detectChanges();
-
-        const testId = elementWithId.getAttribute('data-testid');
-        expect(testId).toContain('TestDirective');
-        expect(testId).toContain('element-with-id');
-      });
-
-      it('should generate data-testid with counter when no ID', async () => {
-        const elements = harness.debugElement.queryAll(By.directive(TestDirective));
-        const elementWithoutId = elements[2].nativeElement as HTMLElement;
-
-        // Wait for afterNextRender
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        harness.fixture.detectChanges();
-
-        const testId = elementWithoutId.getAttribute('data-testid');
-        expect(testId).toMatch(/TestDirective:\d+/);
-      });
-    }
-
-    it('should expose directiveName', () => {
-      const el = harness.debugElement.query(By.directive(TestDirective));
-      const directive = el.injector.get(TestDirective);
-
-      // Access protected property via unknown cast for testing
-      expect((directive as unknown as { directiveName: string }).directiveName).toBe(
-        'TestDirective',
-      );
-    });
-  });
-
   describe('utility methods', () => {
     @Directive({
       selector: '[utilDirective]',

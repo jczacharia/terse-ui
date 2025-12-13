@@ -1,17 +1,9 @@
-import {
-  computed,
-  contentChild,
-  contentChildren,
-  Directive,
-  forwardRef,
-  signal,
-} from '@angular/core';
+import { computed, contentChild, contentChildren, Directive, forwardRef } from '@angular/core';
 import { Base } from '@terse-ui/core';
 import { Fld } from './fld';
 import { FldErr } from './fld-err';
 import { FldHint } from './fld-hint';
 import { Lbl } from './lbl';
-import { generateId } from './utils';
 
 /**
  * A terse-ui form field root directive.
@@ -36,6 +28,9 @@ import { generateId } from './utils';
  */
 @Directive({
   selector: '[fdr]',
+  host: {
+    '[id]': 'fdrId()',
+  },
 })
 export class Fdr<T = unknown> extends Base {
   /** @internal Query for the field directive. */
@@ -45,25 +40,27 @@ export class Fdr<T = unknown> extends Base {
   readonly lbl = contentChild<Lbl<T>>(forwardRef(() => Lbl));
 
   /** Query for all error directives. */
-  readonly errors = contentChildren<FldErr<T>>(forwardRef(() => FldErr));
+  readonly fldErrs = contentChildren<FldErr<T>>(
+    forwardRef(() => FldErr),
+    { descendants: true },
+  );
 
   /** Query for all hint directives. */
-  readonly hints = contentChildren<FldHint<T>>(forwardRef(() => FldHint));
+  readonly fldHints = contentChildren<FldHint<T>>(
+    forwardRef(() => FldHint),
+    { descendants: true },
+  );
 
-  /** Unique ID for this field root - used to generate child IDs. */
-  readonly rootId = signal(generateId('fdr'));
+  /** The field name from Angular Signal Forms. */
+  readonly fieldName = computed(() => this.fld().fieldName());
 
-  /** Generated ID for the field input. */
-  readonly fieldId = computed(() => `${this.rootId()}-field`);
-
-  /** Generated ID for the error container. */
-  readonly errorId = computed(() => `${this.rootId()}-error`);
-
-  /** Generated ID for the hint container. */
-  readonly hintId = computed(() => `${this.rootId()}-hint`);
+  readonly fdrId = computed(() => `${this.fieldName()}-fdr`);
 
   /** The field tree node for this field. */
   readonly field = computed(() => this.fld().field());
+
+  /** Same as the field name. */
+  readonly fieldId = computed(() => this.field().name());
 
   /** The current state of the field. */
   readonly state = computed(() => this.fld().state());
@@ -90,13 +87,16 @@ export class Fdr<T = unknown> extends Base {
   readonly readonly = computed(() => this.state().readonly());
 
   /** All validation errors for this field. */
-  readonly fieldErrors = computed(() => this.state().errors());
+  readonly errors = computed(() => this.state().errors());
+
+  /** All validation errors that should be shown. */
+  readonly shownFldErrs = computed(() => this.fldErrs().filter((err) => err.show()));
 
   /**
    * Whether to show errors - typically when invalid AND touched.
    * This prevents showing errors before the user has interacted with the field.
    */
-  readonly showErrors = computed(() => this.invalid() && this.touched());
+  readonly anyShownErrors = computed(() => this.fldErrs().some((err) => err.show()));
 
   /**
    * Computed `aria-describedby` value that combines hint and error IDs.
@@ -106,13 +106,13 @@ export class Fdr<T = unknown> extends Base {
     const ids: string[] = [];
 
     // Always include hint if present
-    if (this.hints().length > 0) {
-      ids.push(this.hintId());
+    if (this.fldHints().length > 0) {
+      ids.push(this.fldHints().map((hint) => hint.hintId()).join(' '));
     }
 
     // Only include error ID when errors are visible
-    if (this.showErrors() && this.errors().length > 0) {
-      ids.push(this.errorId());
+    if (this.anyShownErrors()) {
+      ids.push(this.shownFldErrs().map((err) => err.errorId()).join(' '));
     }
 
     return ids.length > 0 ? ids.join(' ') : null;

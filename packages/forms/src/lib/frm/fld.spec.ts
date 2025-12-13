@@ -41,6 +41,8 @@ describe('Fld', () => {
   const getFldDebug = () => harness.debugElement.query(By.directive(Fld));
   const getFld = () => getFldDebug().injector.get<Fld<string>>(Fld);
   const getInput = () => getFldDebug().nativeElement as HTMLInputElement;
+  const getFldErr = (i:number) => harness.debugElement.queryAll(By.directive(FldErr))[i];
+  const getFldHint = (i:number) => harness.debugElement.queryAll(By.directive(FldHint))[i];
 
   beforeEach(async () => {
     harness = await render(FldTestHarness);
@@ -49,7 +51,7 @@ describe('Fld', () => {
   describe('ID attributes', () => {
     it('should have a unique ID', () => {
       const input = getInput();
-      expect(input.id).toMatch(/^fdr-\d+-field$/);
+      expect(input.id).toMatch(getFld().fieldId());
     });
 
     it('should have a name attribute', () => {
@@ -144,7 +146,7 @@ describe('Fld', () => {
       const input = getInput();
       const ariaDescribedBy = input.getAttribute('aria-describedby');
 
-      expect(ariaDescribedBy).toContain(fld.fldRt.hintId());
+      expect(ariaDescribedBy).toContain(getFldHint(0).nativeElement.id);
     });
 
     it('should include error ID when errors visible', async () => {
@@ -157,7 +159,7 @@ describe('Fld', () => {
       harness.fixture.detectChanges();
 
       const ariaDescribedBy = input.getAttribute('aria-describedby');
-      expect(ariaDescribedBy).toContain(fld.fldRt.errorId());
+      expect(ariaDescribedBy).toContain(getFldErr(0).nativeElement.id);
     });
   });
 

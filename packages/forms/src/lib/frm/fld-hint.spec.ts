@@ -65,7 +65,7 @@ describe('FldHint', () => {
 
     it('should have a unique ID', () => {
       const hintEl = getHintElement();
-      expect(hintEl.id).toMatch(/^fdr-\d+-hint$/);
+      expect(hintEl.id).toMatch(getFldHint().hintId());
     });
 
     it('should have matching hint ID from Fdr', () => {
@@ -127,18 +127,7 @@ describe('FldHint', () => {
 
     it('should find all hint directives', () => {
       const fdr = getFdr();
-      expect(fdr.hints().length).toBe(3);
-    });
-
-    it('should all share the same hint ID', () => {
-      const hintElements = getHintElements();
-      const fdr = getFdr();
-      const hintId = fdr.hintId();
-
-      // All hints should share the same ID since they're part of the same field
-      hintElements.forEach((el) => {
-        expect(el.id).toBe(hintId);
-      });
+      expect(fdr.fldHints().length).toBe(3);
     });
   });
 });

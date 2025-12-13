@@ -1,7 +1,15 @@
-import { computed, Directive, input } from '@angular/core';
+import {
+  booleanAttribute,
+  computed,
+  contentChildren,
+  Directive,
+  effect,
+  input,
+  untracked,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FieldTree } from '@angular/forms/signals';
-import { Base } from '@terse-ui/core';
+import { Base, Btn } from '@terse-ui/core';
 import { fromEvent } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
@@ -46,6 +54,40 @@ export class Frm<T = unknown> extends Base {
 
   /** Whether the form has been modified. */
   readonly dirty = computed(() => this.state().dirty());
+
+  /**
+   * Whether to automatically disable the submit button when the form is invalid.
+   * If true, and a [btn] is present as a content child with type="submit",
+   * the button will be disabled when the form is invalid.
+   * This is useful to prevent users from submitting the form if it is invalid.
+   *
+   * @example
+   * ```html
+   * <form [frm]="loginForm" autoDisableSubmitBtn>
+   *   <button btn type="submit">Login</button>
+   * </form>
+   * ```
+   */
+  readonly autoDisableSubmitBtn = input(true, { transform: booleanAttribute });
+
+  readonly btns = contentChildren(Btn, { descendants: true });
+  readonly submitBtn = computed(() => this.btns().find((btn) => btn.type() === 'submit'));
+  readonly resetBtn = computed(() => this.btns().find((btn) => btn.type() === 'reset'));
+
+  protected readonly shouldDisableSubmitBtn = computed(
+    () => this.autoDisableSubmitBtn() && this.invalid(),
+  );
+
+  constructor() {
+    super();
+
+    effect(() => {
+      const shouldDisableSubmitBtn = this.shouldDisableSubmitBtn();
+      untracked(() => {
+        this.submitBtn()?.disabled.set(shouldDisableSubmitBtn);
+      });
+    });
+  }
 
   /** Emits when the form is submitted. Prevents default submission. */
   readonly handleSubmit = toSignal(
