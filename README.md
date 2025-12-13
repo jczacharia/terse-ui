@@ -259,5 +259,5 @@ MIT © terse-ui contributors
   <br>
   <a href="./packages/core">Core Docs</a> · 
   <a href="./packages/forms">Forms Docs</a> · 
-  <a href="https://github.com/your-repo/issues">Report Bug</a>
+  <a href="https://github.com/jczacharia/terse-ui/issues">Report Bug</a>
 </p>

@@ -14,7 +14,7 @@ describe('Frm', () => {
     selector: 'frm-test-harness',
     imports: [Frm, Fdr, Lbl, Fld, Field],
     template: `
-      <form [frm]="loginForm" data-testid="form">
+      <form [frm]="loginForm">
         <div fdr>
           <label lbl>Name</label>
           <input [field]="loginForm.name" fld />
@@ -38,10 +38,10 @@ describe('Frm', () => {
     selector: 'frm-validation-harness',
     imports: [Frm, Fdr, Lbl, Fld, Field],
     template: `
-      <form [frm]="loginForm" data-testid="form">
+      <form [frm]="loginForm">
         <div fdr>
           <label lbl>Username</label>
-          <input [field]="loginForm.username" fld data-testid="username-input" />
+          <input [field]="loginForm.username" fld />
         </div>
       </form>
     `,
@@ -81,6 +81,9 @@ describe('Frm', () => {
   describe('form validation', () => {
     let harness: RenderResult<FrmValidationHarness>;
 
+    const getFld = () => harness.debugElement.query(By.directive(Fld));
+    const getInput = () => getFld().nativeElement as HTMLInputElement;
+
     beforeEach(async () => {
       harness = await render(FrmValidationHarness);
     });
@@ -96,8 +99,7 @@ describe('Frm', () => {
     it('should become valid when required field is filled', async () => {
       const formEl = harness.debugElement.query(By.directive(Frm));
       const frm = formEl.injector.get(Frm);
-      const input = harness.debugElement.query(By.css('[data-testid="username-input"]'))
-        .nativeElement as HTMLInputElement;
+      const input = getInput();
 
       input.focus();
       input.value = 'validuser';
@@ -112,8 +114,7 @@ describe('Frm', () => {
     it('should track touched state', async () => {
       const formEl = harness.debugElement.query(By.directive(Frm));
       const frm = formEl.injector.get(Frm);
-      const input = harness.debugElement.query(By.css('[data-testid="username-input"]'))
-        .nativeElement as HTMLInputElement;
+      const input = getInput();
 
       expect(frm.touched()).toBe(false);
 
@@ -128,8 +129,7 @@ describe('Frm', () => {
     it('should track dirty state', async () => {
       const formEl = harness.debugElement.query(By.directive(Frm));
       const frm = formEl.injector.get(Frm);
-      const input = harness.debugElement.query(By.css('[data-testid="username-input"]'))
-        .nativeElement as HTMLInputElement;
+      const input = getInput();
 
       expect(frm.dirty()).toBe(false);
 
@@ -151,17 +151,12 @@ describe('Frm', () => {
     });
 
     it('should prevent default form submission', async () => {
-      const formEl = harness.debugElement.query(By.css('[data-testid="form"]'))
-        .nativeElement as HTMLFormElement;
-      const frm = harness.debugElement.query(By.directive(Frm)).injector.get(Frm);
-
-      let defaultPrevented = false;
-      formEl.addEventListener('submit', (e) => {
-        defaultPrevented = e.defaultPrevented;
-      });
+      const formEl = harness.debugElement.query(By.directive(Frm));
+      const formNative = formEl.nativeElement as HTMLFormElement;
+      const frm = formEl.injector.get(Frm);
 
       const submitEvent = new Event('submit', { bubbles: true, cancelable: true });
-      formEl.dispatchEvent(submitEvent);
+      formNative.dispatchEvent(submitEvent);
       await harness.fixture.whenStable();
 
       // The handleSubmit signal should have the event

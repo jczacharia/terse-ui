@@ -16,8 +16,8 @@ describe('Lbl', () => {
     template: `
       <form [frm]="form">
         <div fdr>
-          <label lbl data-testid="email-label">Email Address</label>
-          <input type="email" [field]="form.email" fld data-testid="email-input" />
+          <label lbl>Email Address</label>
+          <input type="email" [field]="form.email" fld />
         </div>
       </form>
     `,
@@ -29,18 +29,12 @@ describe('Lbl', () => {
 
   let harness: RenderResult<LblTestHarness>;
 
-  const getLbl = () => {
-    const el = harness.debugElement.query(By.css('[data-testid="email-label"]'));
-    return el.injector.get<Lbl<string>>(Lbl);
-  };
+  const getLblDebug = () => harness.debugElement.query(By.directive(Lbl));
+  const getLbl = () => getLblDebug().injector.get<Lbl<string>>(Lbl);
+  const getLblElement = () => getLblDebug().nativeElement as HTMLLabelElement;
 
-  const getLblElement = () =>
-    harness.debugElement.query(By.css('[data-testid="email-label"]'))
-      .nativeElement as HTMLLabelElement;
-
-  const getInputElement = () =>
-    harness.debugElement.query(By.css('[data-testid="email-input"]'))
-      .nativeElement as HTMLInputElement;
+  const getFldDebug = () => harness.debugElement.query(By.directive(Fld));
+  const getInputElement = () => getFldDebug().nativeElement as HTMLInputElement;
 
   beforeEach(async () => {
     harness = await render(LblTestHarness);

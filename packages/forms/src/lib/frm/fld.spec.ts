@@ -19,7 +19,7 @@ describe('Fld', () => {
       <form [frm]="form">
         <div fdr>
           <label lbl>Email</label>
-          <input type="email" [field]="form.email" fld data-testid="email-input" />
+          <input type="email" [field]="form.email" fld />
           <span fldHint>We will never share your email</span>
           <span fldErr></span>
         </div>
@@ -36,14 +36,9 @@ describe('Fld', () => {
 
   let harness: RenderResult<FldTestHarness>;
 
-  const getFld = () => {
-    const el = harness.debugElement.query(By.css('[data-testid="email-input"]'));
-    return el.injector.get<Fld<string>>(Fld);
-  };
-
-  const getInputElement = () =>
-    harness.debugElement.query(By.css('[data-testid="email-input"]'))
-      .nativeElement as HTMLInputElement;
+  const getFldDebug = () => harness.debugElement.query(By.directive(Fld));
+  const getFld = () => getFldDebug().injector.get<Fld<string>>(Fld);
+  const getInput = () => getFldDebug().nativeElement as HTMLInputElement;
 
   beforeEach(async () => {
     harness = await render(FldTestHarness);
@@ -51,13 +46,13 @@ describe('Fld', () => {
 
   describe('ID attributes', () => {
     it('should have a unique ID', () => {
-      const input = getInputElement();
+      const input = getInput();
       expect(input.id).toMatch(/^fdr-\d+-field$/);
     });
 
     it('should have a name attribute', () => {
       const fld = getFld();
-      const input = getInputElement();
+      const input = getInput();
       expect(input.getAttribute('name')).toBe(fld.fieldName());
     });
   });
@@ -70,7 +65,7 @@ describe('Fld', () => {
 
     it('should expose touched signal', async () => {
       const fld = getFld();
-      const input = getInputElement();
+      const input = getInput();
 
       expect(fld.touched()).toBe(false);
 
@@ -84,7 +79,7 @@ describe('Fld', () => {
 
     it('should expose dirty signal', async () => {
       const fld = getFld();
-      const input = getInputElement();
+      const input = getInput();
 
       expect(fld.dirty()).toBe(false);
 
@@ -112,12 +107,12 @@ describe('Fld', () => {
 
   describe('aria-invalid', () => {
     it('should not set aria-invalid before touch', () => {
-      const input = getInputElement();
+      const input = getInput();
       expect(input.getAttribute('aria-invalid')).toBeNull();
     });
 
     it('should set aria-invalid="true" after touch when invalid', async () => {
-      const input = getInputElement();
+      const input = getInput();
 
       input.focus();
       input.blur();
@@ -128,7 +123,7 @@ describe('Fld', () => {
     });
 
     it('should not set aria-invalid when valid', async () => {
-      const input = getInputElement();
+      const input = getInput();
 
       input.focus();
       input.value = 'valid@email.com';
@@ -144,7 +139,7 @@ describe('Fld', () => {
   describe('aria-describedby', () => {
     it('should include hint ID', () => {
       const fld = getFld();
-      const input = getInputElement();
+      const input = getInput();
       const ariaDescribedBy = input.getAttribute('aria-describedby');
 
       expect(ariaDescribedBy).toContain(fld.fldRt.hintId());
@@ -152,7 +147,7 @@ describe('Fld', () => {
 
     it('should include error ID when errors visible', async () => {
       const fld = getFld();
-      const input = getInputElement();
+      const input = getInput();
 
       input.focus();
       input.blur();
@@ -166,12 +161,12 @@ describe('Fld', () => {
 
   describe('aria-required', () => {
     it('should set aria-required when field has required error', () => {
-      const input = getInputElement();
+      const input = getInput();
       expect(input.getAttribute('aria-required')).toBe('true');
     });
 
     it('should not set aria-required when field is valid (no required error)', async () => {
-      const input = getInputElement();
+      const input = getInput();
 
       input.focus();
       input.value = 'valid@email.com';
@@ -186,7 +181,7 @@ describe('Fld', () => {
 
   describe('data attributes for styling', () => {
     it('should add data-touched after focus/blur', async () => {
-      const input = getInputElement();
+      const input = getInput();
 
       expect(input.getAttribute('data-touched')).toBeNull();
 
@@ -199,7 +194,7 @@ describe('Fld', () => {
     });
 
     it('should add data-dirty after value change', async () => {
-      const input = getInputElement();
+      const input = getInput();
 
       expect(input.getAttribute('data-dirty')).toBeNull();
 
@@ -213,12 +208,12 @@ describe('Fld', () => {
     });
 
     it('should add data-invalid when invalid', () => {
-      const input = getInputElement();
+      const input = getInput();
       expect(input.getAttribute('data-invalid')).toBe('true');
     });
 
     it('should add data-valid when valid', async () => {
-      const input = getInputElement();
+      const input = getInput();
 
       input.focus();
       input.value = 'valid@email.com';

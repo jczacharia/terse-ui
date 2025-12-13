@@ -18,8 +18,8 @@ describe('FldHint', () => {
       <form [frm]="form">
         <div fdr>
           <label lbl>Email</label>
-          <input type="email" [field]="form.email" fld data-testid="email-input" />
-          <span fldHint data-testid="email-hint">We will never share your email</span>
+          <input type="email" [field]="form.email" fld />
+          <span fldHint>We will never share your email</span>
         </div>
       </form>
     `,
@@ -36,10 +36,10 @@ describe('FldHint', () => {
       <form [frm]="form">
         <div fdr>
           <label lbl>Password</label>
-          <input type="password" [field]="form.password" fld data-testid="password-input" />
-          <span fldHint data-testid="hint-1">At least 8 characters</span>
-          <span fldHint data-testid="hint-2">Include a number</span>
-          <span fldHint data-testid="hint-3">Include a special character</span>
+          <input type="password" [field]="form.password" fld />
+          <span fldHint>At least 8 characters</span>
+          <span fldHint>Include a number</span>
+          <span fldHint>Include a special character</span>
         </div>
       </form>
     `,
@@ -52,17 +52,12 @@ describe('FldHint', () => {
   describe('single hint', () => {
     let harness: RenderResult<FldHintTestHarness>;
 
-    const getHintElement = () =>
-      harness.debugElement.query(By.css('[data-testid="email-hint"]')).nativeElement as HTMLElement;
+    const getHintDebug = () => harness.debugElement.query(By.directive(FldHint));
+    const getHintElement = () => getHintDebug().nativeElement as HTMLElement;
+    const getFldHint = () => getHintDebug().injector.get<FldHint<string>>(FldHint);
 
-    const getFldHint = () => {
-      const el = harness.debugElement.query(By.css('[data-testid="email-hint"]'));
-      return el.injector.get<FldHint<string>>(FldHint);
-    };
-
-    const getInputElement = () =>
-      harness.debugElement.query(By.css('[data-testid="email-input"]'))
-        .nativeElement as HTMLInputElement;
+    const getFldDebug = () => harness.debugElement.query(By.directive(Fld));
+    const getInputElement = () => getFldDebug().nativeElement as HTMLInputElement;
 
     beforeEach(async () => {
       harness = await render(FldHintTestHarness);
@@ -97,10 +92,8 @@ describe('FldHint', () => {
   describe('state access', () => {
     let harness: RenderResult<FldHintTestHarness>;
 
-    const getFldHint = () => {
-      const el = harness.debugElement.query(By.css('[data-testid="email-hint"]'));
-      return el.injector.get<FldHint<string>>(FldHint);
-    };
+    const getHintDebug = () => harness.debugElement.query(By.directive(FldHint));
+    const getFldHint = () => getHintDebug().injector.get<FldHint<string>>(FldHint);
 
     beforeEach(async () => {
       harness = await render(FldHintTestHarness);
@@ -120,11 +113,8 @@ describe('FldHint', () => {
   describe('multiple hints', () => {
     let harness: RenderResult<MultipleHintsHarness>;
 
-    const getHintElements = () => [
-      harness.debugElement.query(By.css('[data-testid="hint-1"]')).nativeElement as HTMLElement,
-      harness.debugElement.query(By.css('[data-testid="hint-2"]')).nativeElement as HTMLElement,
-      harness.debugElement.query(By.css('[data-testid="hint-3"]')).nativeElement as HTMLElement,
-    ];
+    const getAllHintsDebug = () => harness.debugElement.queryAll(By.directive(FldHint));
+    const getHintElements = () => getAllHintsDebug().map((el) => el.nativeElement as HTMLElement);
 
     const getFdr = () => {
       const el = harness.debugElement.query(By.directive(Fdr));

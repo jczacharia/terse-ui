@@ -8,9 +8,8 @@ describe('ThemeAir', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ThemeAir]
-    })
-    .compileComponents();
+      imports: [ThemeAir],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ThemeAir);
     component = fixture.componentInstance;

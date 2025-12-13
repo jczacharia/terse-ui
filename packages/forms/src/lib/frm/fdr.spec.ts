@@ -17,7 +17,7 @@ describe('Fdr', () => {
     imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
     template: `
       <form [frm]="form">
-        <div fdr data-testid="username-fdr">
+        <div fdr>
           <label lbl>Username</label>
           <input [field]="form.username" fld />
           <span fldHint>Choose a unique username</span>
@@ -36,9 +36,12 @@ describe('Fdr', () => {
   let harness: RenderResult<FdrTestHarness>;
 
   const getFdr = () => {
-    const el = harness.debugElement.query(By.css('[data-testid="username-fdr"]'));
+    const el = harness.debugElement.query(By.directive(Fdr));
     return el.injector.get<Fdr<string>>(Fdr);
   };
+
+  const getFld = () => harness.debugElement.query(By.directive(Fld));
+  const getInput = () => getFld().nativeElement as HTMLInputElement;
 
   beforeEach(async () => {
     harness = await render(FdrTestHarness);
@@ -93,7 +96,7 @@ describe('Fdr', () => {
 
     it('should track touched state', async () => {
       const fdr = getFdr();
-      const input = harness.debugElement.query(By.directive(Fld)).nativeElement as HTMLInputElement;
+      const input = getInput();
 
       expect(fdr.touched()).toBe(false);
 
@@ -107,7 +110,7 @@ describe('Fdr', () => {
 
     it('should track dirty state', async () => {
       const fdr = getFdr();
-      const input = harness.debugElement.query(By.directive(Fld)).nativeElement as HTMLInputElement;
+      const input = getInput();
 
       expect(fdr.dirty()).toBe(false);
 
@@ -129,7 +132,7 @@ describe('Fdr', () => {
 
     it('should show errors after touch when invalid', async () => {
       const fdr = getFdr();
-      const input = harness.debugElement.query(By.directive(Fld)).nativeElement as HTMLInputElement;
+      const input = getInput();
 
       input.focus();
       input.blur();
@@ -141,7 +144,7 @@ describe('Fdr', () => {
 
     it('should not show errors after touch when valid', async () => {
       const fdr = getFdr();
-      const input = harness.debugElement.query(By.directive(Fld)).nativeElement as HTMLInputElement;
+      const input = getInput();
 
       input.focus();
       input.value = 'validuser';
@@ -169,7 +172,7 @@ describe('Fdr', () => {
 
     it('should include error ID when errors are visible', async () => {
       const fdr = getFdr();
-      const input = harness.debugElement.query(By.directive(Fld)).nativeElement as HTMLInputElement;
+      const input = getInput();
 
       input.focus();
       input.blur();

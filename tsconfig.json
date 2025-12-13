@@ -9,12 +9,8 @@
       "@terse-ui/core": ["dist/core"],
       "@terse-ui/forms/*": ["packages/forms/src/lib/*", "packages/forms/src/*"],
       "@terse-ui/forms": ["dist/forms"],
-      "@terse-ui/internal/*": [
-        "packages/core/src/lib/internal/*"
-      ],
-      "@terse-ui/theme-air": [
-        "./dist/terse-ui/theme-air"
-      ]
+      "@terse-ui/internal/*": ["packages/core/src/lib/internal/*"],
+      "@terse-ui/theme-air": ["./dist/terse-ui/theme-air"]
     },
     "strict": true,
     "noImplicitOverride": true,
