@@ -3,10 +3,10 @@ import { Base } from '@terse-ui/core';
 import { Fld } from './fld';
 import { FldErr } from './fld-err';
 import { FldHint } from './fld-hint';
-import { Lbl } from './lbl';
+import { FldLbl } from './fld-lbl';
 
 /**
- * A terse-ui form field root directive.
+ * A terse-ui form field controller directive.
  *
  * Acts as the orchestrator for a form field, connecting the label, input,
  * error messages, and hint text with proper ARIA relationships.
@@ -18,8 +18,8 @@ import { Lbl } from './lbl';
  *
  * @example
  * ```html
- * <div fdr>
- *   <label lbl>Username</label>
+ * <div fldCtr>
+ *   <label fldLbl>Username</label>
  *   <input [field]="form.username" fld />
  *   <span fldHint>Choose a unique username</span>
  *   <span fldErr></span>
@@ -27,17 +27,17 @@ import { Lbl } from './lbl';
  * ```
  */
 @Directive({
-  selector: '[fdr]',
+  selector: '[fldCtr]',
   host: {
     '[id]': 'fdrId()',
   },
 })
-export class Fdr<T = unknown> extends Base {
+export class FldCtr<T = unknown> extends Base {
   /** @internal Query for the field directive. */
   protected readonly fld = contentChild.required<Fld<T>>(forwardRef(() => Fld));
 
   /** Query for the optional label directive. */
-  readonly lbl = contentChild<Lbl<T>>(forwardRef(() => Lbl));
+  readonly fldLbl = contentChild<FldLbl<T>>(forwardRef(() => FldLbl));
 
   /** Query for all error directives. */
   readonly fldErrs = contentChildren<FldErr<T>>(
@@ -54,7 +54,7 @@ export class Fdr<T = unknown> extends Base {
   /** The field name from Angular Signal Forms. */
   readonly fieldName = computed(() => this.fld().fieldName());
 
-  readonly fdrId = computed(() => `${this.fieldName()}.fdr`);
+  readonly fdrId = computed(() => `${this.fieldName()}.fldCtr`);
 
   /** The field tree node for this field. */
   readonly field = computed(() => this.fld().field());

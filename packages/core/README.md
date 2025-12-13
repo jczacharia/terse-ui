@@ -38,7 +38,7 @@ In development, all components get predictable `data-testid` attributes:
 ```html
 <!-- Rendered output in dev mode -->
 <button btn id="save-btn" data-testid="Btn:save-btn">Save</button>
-<div fdr data-testid="Fdr:3">...</div>
+<div fldCtr data-testid="FldCtr:3">...</div>
 ```
 
 **Pattern:** `DirectiveName:element-id-or-counter`

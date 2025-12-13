@@ -21,8 +21,8 @@ import { tap } from 'rxjs/operators';
  * @example
  * ```html
  * <form [frm]="loginForm">
- *   <div fdr>
- *     <label lbl>Email</label>
+ *   <div fldCtr>
+ *     <label fldLbl>Email</label>
  *     <input [field]="loginForm.email" fld />
  *     <span fldHint>We'll never share your email</span>
  *     <span fldErr></span>

@@ -2,26 +2,26 @@ import { Component, signal } from '@angular/core';
 import { Field, form, required } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { render, RenderResult } from '@testing-library/angular';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 import { Fld } from './fld';
 import { Frm } from './frm';
-import { Lbl } from './lbl';
+import { FldLbl } from './fld-lbl';
 
 describe('Frm', () => {
   type Model = { name: string; email: string };
 
   @Component({
     selector: 'frm-test-harness',
-    imports: [Frm, Fdr, Lbl, Fld, Field],
+    imports: [Frm, FldCtr, FldLbl, Fld, Field],
     template: `
       <form [frm]="loginForm">
-        <div fdr>
-          <label lbl>Name</label>
+        <div fldCtr>
+          <label fldLbl>Name</label>
           <input [field]="loginForm.name" fld />
         </div>
 
-        <div fdr>
-          <label lbl>Email</label>
+        <div fldCtr>
+          <label fldLbl>Email</label>
           <input type="email" [field]="loginForm.email" fld />
         </div>
 
@@ -36,11 +36,11 @@ describe('Frm', () => {
 
   @Component({
     selector: 'frm-validation-harness',
-    imports: [Frm, Fdr, Lbl, Fld, Field],
+    imports: [Frm, FldCtr, FldLbl, Fld, Field],
     template: `
       <form [frm]="loginForm">
-        <div fdr>
-          <label lbl>Username</label>
+        <div fldCtr>
+          <label fldLbl>Username</label>
           <input [field]="loginForm.username" fld />
         </div>
       </form>

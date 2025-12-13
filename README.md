@@ -20,8 +20,8 @@ Building accessible web applications shouldn't require a PhD in ARIA specificati
 
 <!-- Full a11y form with zero configuration -->
 <form [frm]="loginForm">
-  <div fdr>
-    <label lbl>Email</label>
+  <div fldCtr>
+    <label fldLbl>Email</label>
     <input [field]="loginForm.email" fld />
     <span fldHint>We'll never share your email</span>
     <span fldErr></span>
@@ -111,14 +111,14 @@ npm install @terse-ui/core @terse-ui/forms
 
 ```typescript
 import { Btn } from '@terse-ui/core';
-import { Frm, Fdr, Lbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
+import { Frm, FldCtr, FldLbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
 
 @Component({
-  imports: [Btn, Frm, Fdr, Lbl, Fld, FldErr, FldHint],
+  imports: [Btn, Frm, FldCtr, FldLbl, Fld, FldErr, FldHint],
   template: `
     <form [frm]="loginForm">
-      <div fdr>
-        <label lbl>Email</label>
+      <div fldCtr>
+        <label fldLbl>Email</label>
         <input type="email" [field]="loginForm.email" fld />
         <span fldHint>Enter your work email</span>
         <span fldErr></span>
@@ -160,10 +160,10 @@ export class LoginComponent {
 
 ```html
 <form [frm]="userForm">
-  <!-- Each field root orchestrates a11y relationships -->
-  <div fdr>
+  <!-- Each field controller orchestrates a11y relationships -->
+  <div fldCtr>
     <!-- Label auto-links to input via for/id -->
-    <label lbl>Username</label>
+    <label fldLbl>Username</label>
 
     <!-- Input gets aria-invalid, aria-describedby, aria-required -->
     <input [field]="userForm.username" fld />
@@ -187,7 +187,7 @@ In development mode, all terse-ui components get predictable `data-testid` attri
 
 ```typescript
 // Pattern: DirectiveName:element-id-or-counter
-getByTestId('Fld:fdr-1-field');
+getByTestId('Fld:fldCtr-1-field');
 getByTestId('Btn:submit-button');
 
 // Select all instances of a directive

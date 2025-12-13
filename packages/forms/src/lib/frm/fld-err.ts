@@ -1,7 +1,7 @@
 import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
 import { ValidationError } from '@angular/forms/signals';
 import { Base } from '@terse-ui/core';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 
 /**
  * A terse-ui form field error directive.
@@ -21,8 +21,8 @@ import { Fdr } from './fdr';
  *
  * ```html
  * <form [frm]="loginForm">
- *   <div fdr>
- *     <label lbl>Email</label>
+ *   <div fldCtr>
+ *     <label fldLbl>Email</label>
  *     <input [field]="loginForm.email" fld />
  *     @for (error of loginForm.email().errors(); track $index) {
  *       <span [fldErr]="error">{{ error.message }}</span>
@@ -48,8 +48,8 @@ import { Fdr } from './fdr';
   },
 })
 export class FldErr<T> extends Base {
-  /** @internal Reference to the parent field root. */
-  protected readonly fldRt = inject<Fdr<T>>(Fdr);
+  /** @internal Reference to the parent field controller. */
+  protected readonly fldRt = inject<FldCtr<T>>(FldCtr);
 
   /**
    * The validation error to display.

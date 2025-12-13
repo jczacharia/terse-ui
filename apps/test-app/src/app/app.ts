@@ -10,19 +10,19 @@ import {
   required,
 } from '@angular/forms/signals';
 import { Btn, provideBaseCfg } from '@terse-ui/core';
-import { Fdr, Fld, FldErr, FldHint, Frm, Lbl } from '@terse-ui/forms';
+import { FldCtr, Fld, FldErr, FldHint, Frm, FldLbl } from '@terse-ui/forms';
 type Model = { name: string; email: string; age: number; birthday: Date };
 
 @Component({
   selector: 'test-root',
-  imports: [Field, Fdr, Fld, FldErr, FldHint, Frm, Lbl, Btn],
+  imports: [Field, FldCtr, Fld, FldErr, FldHint, Frm, FldLbl, Btn],
   providers: [
     provideBaseCfg(Frm, () => ({
       styles: {
         base: 'flex max-w-md flex-col gap-3 p-6',
       },
     })),
-    provideBaseCfg(Lbl, () => ({
+    provideBaseCfg(FldLbl, () => ({
       styles: {
         base: 'block text-sm font-medium',
       },
@@ -42,7 +42,7 @@ type Model = { name: string; email: string; age: number; birthday: Date };
         base: 'block text-sm text-gray-500',
       },
     })),
-    provideBaseCfg(Fdr, () => ({
+    provideBaseCfg(FldCtr, () => ({
       styles: {
         base: 'flex flex-col gap-2',
       },
@@ -55,8 +55,8 @@ type Model = { name: string; email: string; age: number; birthday: Date };
   ],
   template: `
     <form [frm]="loginForm">
-      <div fdr>
-        <label lbl>Name</label>
+      <div fldCtr>
+        <label fldLbl>Name</label>
         <input [field]="loginForm.name" fld />
         <span fldHint>Enter your name</span>
         @for (error of loginForm.name().errors(); track $index) {
@@ -64,8 +64,8 @@ type Model = { name: string; email: string; age: number; birthday: Date };
         }
       </div>
 
-      <div fdr>
-        <label lbl>Email</label>
+      <div fldCtr>
+        <label fldLbl>Email</label>
         <input type="email" [field]="loginForm.email" fld />
         <span fldHint>Enter your email</span>
         @for (error of loginForm.email().errors(); track $index) {
@@ -73,8 +73,8 @@ type Model = { name: string; email: string; age: number; birthday: Date };
         }
       </div>
 
-      <div fdr>
-        <label lbl>Age</label>
+      <div fldCtr>
+        <label fldLbl>Age</label>
         <input type="number" [field]="loginForm.age" fld />
         <span fldHint>Enter your age</span>
         @for (error of loginForm.age().errors(); track $index) {
@@ -82,8 +82,8 @@ type Model = { name: string; email: string; age: number; birthday: Date };
         }
       </div>
 
-      <div fdr>
-        <label lbl>Birthday</label>
+      <div fldCtr>
+        <label fldLbl>Birthday</label>
         <input type="date" [field]="loginForm.birthday" fld />
         <span fldHint>Enter your birthday</span>
         @for (error of loginForm.birthday().errors(); track $index) {

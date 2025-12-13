@@ -2,21 +2,21 @@ import { Component, signal } from '@angular/core';
 import { Field, form } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { render, RenderResult } from '@testing-library/angular';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 import { Fld } from './fld';
 import { Frm } from './frm';
-import { Lbl } from './lbl';
+import { FldLbl } from './fld-lbl';
 
-describe('Lbl', () => {
+describe('FldLbl', () => {
   type Model = { email: string };
 
   @Component({
-    selector: 'lbl-test-harness',
-    imports: [Frm, Fdr, Lbl, Fld, Field],
+    selector: 'fldLbl-test-harness',
+    imports: [Frm, FldCtr, FldLbl, Fld, Field],
     template: `
       <form [frm]="form">
-        <div fdr>
-          <label lbl>Email Address</label>
+        <div fldCtr>
+          <label fldLbl>Email Address</label>
           <input type="email" [field]="form.email" fld />
         </div>
       </form>
@@ -29,8 +29,8 @@ describe('Lbl', () => {
 
   let harness: RenderResult<LblTestHarness>;
 
-  const getLblDebug = () => harness.debugElement.query(By.directive(Lbl));
-  const getLbl = () => getLblDebug().injector.get<Lbl<string>>(Lbl);
+  const getLblDebug = () => harness.debugElement.query(By.directive(FldLbl));
+  const getLbl = () => getLblDebug().injector.get<FldLbl<string>>(FldLbl);
   const getLblElement = () => getLblDebug().nativeElement as HTMLLabelElement;
 
   const getFldDebug = () => harness.debugElement.query(By.directive(Fld));
@@ -49,28 +49,28 @@ describe('Lbl', () => {
     });
 
     it('should have the correct fieldId signal', () => {
-      const lbl = getLbl();
+      const fldLbl = getLbl();
       const inputElement = getInputElement();
 
-      expect(lbl.fieldId()).toBe(inputElement.id);
+      expect(fldLbl.fieldId()).toBe(inputElement.id);
     });
   });
 
   describe('field state access', () => {
     it('should expose field tree node', () => {
-      const lbl = getLbl();
-      expect(lbl.field()).toBeDefined();
+      const fldLbl = getLbl();
+      expect(fldLbl.field()).toBeDefined();
     });
 
     it('should expose field state', () => {
-      const lbl = getLbl();
-      expect(lbl.state()).toBeDefined();
-      expect(lbl.state().value()).toBe('test@example.com');
+      const fldLbl = getLbl();
+      expect(fldLbl.state()).toBeDefined();
+      expect(fldLbl.state().value()).toBe('test@example.com');
     });
 
     it('should expose field value', () => {
-      const lbl = getLbl();
-      expect(lbl.value()).toBe('test@example.com');
+      const fldLbl = getLbl();
+      expect(fldLbl.value()).toBe('test@example.com');
     });
   });
 

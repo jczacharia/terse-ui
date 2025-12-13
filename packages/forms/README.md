@@ -16,8 +16,8 @@
 
 ```html
 <form [frm]="loginForm">
-  <div fdr>
-    <label lbl>Email</label>
+  <div fldCtr>
+    <label fldLbl>Email</label>
     <input type="email" [field]="loginForm.email" fld />
     <span fldHint>We'll never share your email</span>
     @for (error of loginForm.email().errors(); track $index) {
@@ -32,19 +32,19 @@
 ```html
 <form>
   <div>
-    <label for="fdr-1-field">Email</label>
+    <label for="fldCtr-1-field">Email</label>
     <input
       type="email"
-      id="fdr-1-field"
+      id="fldCtr-1-field"
       name="email"
       aria-invalid="true"
       aria-required="true"
-      aria-describedby="fdr-1-hint fdr-1-error"
+      aria-describedby="fldCtr-1-hint fldCtr-1-error"
       data-touched="true"
       data-invalid="true"
     />
-    <span id="fdr-1-hint">We'll never share your email</span>
-    <span id="fdr-1-error" role="alert" aria-atomic="true"> Email is required </span>
+    <span id="fldCtr-1-hint">We'll never share your email</span>
+    <span id="fldCtr-1-error" role="alert" aria-atomic="true"> Email is required </span>
   </div>
 </form>
 ```
@@ -64,14 +64,14 @@ npm install @terse-ui/forms @terse-ui/core
 ```typescript
 import { Component, signal } from '@angular/core';
 import { Field, form, required, email } from '@angular/forms/signals';
-import { Frm, Fdr, Lbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
+import { Frm, FldCtr, FldLbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
 
 @Component({
-  imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
+  imports: [Frm, FldCtr, FldLbl, Fld, FldErr, FldHint, Field],
   template: `
     <form [frm]="loginForm">
-      <div fdr>
-        <label lbl>Email</label>
+      <div fldCtr>
+        <label fldLbl>Email</label>
         <input type="email" [field]="loginForm.email" fld />
         <span fldHint>Enter your work email</span>
         @for (error of loginForm.email().errors(); track $index) {
@@ -79,8 +79,8 @@ import { Frm, Fdr, Lbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
         }
       </div>
 
-      <div fdr>
-        <label lbl>Password</label>
+      <div fldCtr>
+        <label fldLbl>Password</label>
         <input type="password" [field]="loginForm.password" fld />
         @for (error of loginForm.password().errors(); track $index) {
           <span [fldErr]="error">{{ error.message }}</span>
@@ -130,13 +130,13 @@ Wraps your form and binds to an Angular Signal Forms `FieldTree`.
 
 ---
 
-### `Fdr` — Field Root
+### `FldCtr` — Field Root
 
 Container for a single form field. Orchestrates the relationship between label, input, hints, and errors.
 
 ```html
-<div fdr>
-  <label lbl>Field Label</label>
+<div fldCtr>
+  <label fldLbl>Field Label</label>
   <input [field]="form.fieldName" fld />
   <span fldHint>Helpful text</span>
   @for (error of form.fieldName().errors(); track $index) {
@@ -153,21 +153,21 @@ Container for a single form field. Orchestrates the relationship between label, 
 
 | Signal            | Type             | Description                            |
 | ----------------- | ---------------- | -------------------------------------- |
-| `rootId`          | `string`         | Generated unique ID (e.g., `fdr-1`)    |
-| `fieldId`         | `string`         | ID for the input (`fdr-1-field`)       |
-| `errorId`         | `string`         | ID for error container (`fdr-1-error`) |
-| `hintId`          | `string`         | ID for hint container (`fdr-1-hint`)   |
+| `rootId`          | `string`         | Generated unique ID (e.g., `fldCtr-1`)    |
+| `fieldId`         | `string`         | ID for the input (`fldCtr-1-field`)       |
+| `errorId`         | `string`         | ID for error container (`fldCtr-1-error`) |
+| `hintId`          | `string`         | ID for hint container (`fldCtr-1-hint`)   |
 | `showErrors`      | `boolean`        | Whether errors should display          |
 | `ariaDescribedBy` | `string \| null` | Computed aria-describedby value        |
 
 ---
 
-### `Lbl` — Label
+### `FldLbl` — Label
 
 Label element that automatically links to its field via `for` attribute.
 
 ```html
-<label lbl>Username</label>
+<label fldLbl>Username</label>
 ```
 
 **Accessibility:**
@@ -287,12 +287,12 @@ Descriptive help text linked to the field.
 
 ```typescript
 @Component({
-  imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
+  imports: [Frm, FldCtr, FldLbl, Fld, FldErr, FldHint, Field],
   template: `
     <form [frm]="userForm" class="space-y-6">
       <!-- Username field -->
-      <div fdr class="field-group">
-        <label lbl class="label">Username</label>
+      <div fldCtr class="field-group">
+        <label fldLbl class="label">Username</label>
         <input [field]="userForm.username" fld class="input" autocomplete="username" />
         <span fldHint class="hint">Choose a unique username</span>
         @for (error of userForm.username().errors(); track $index) {
@@ -301,8 +301,8 @@ Descriptive help text linked to the field.
       </div>
 
       <!-- Email field -->
-      <div fdr class="field-group">
-        <label lbl class="label">Email</label>
+      <div fldCtr class="field-group">
+        <label fldLbl class="label">Email</label>
         <input type="email" [field]="userForm.email" fld class="input" autocomplete="email" />
         <span fldHint class="hint">We'll send a confirmation email</span>
         @for (error of userForm.email().errors(); track $index) {
@@ -311,8 +311,8 @@ Descriptive help text linked to the field.
       </div>
 
       <!-- Password field -->
-      <div fdr class="field-group">
-        <label lbl class="label">Password</label>
+      <div fldCtr class="field-group">
+        <label fldLbl class="label">Password</label>
         <input
           type="password"
           [field]="userForm.password"
@@ -426,8 +426,8 @@ pnpm test:forms
 
 ```typescript
 // Predictable test selectors in dev mode
-screen.getByTestId('Fld:fdr-1-field');
-screen.getByTestId('FldErr:fdr-1-error');
+screen.getByTestId('Fld:fldCtr-1-field');
+screen.getByTestId('FldErr:fldCtr-1-error');
 ```
 
 ---

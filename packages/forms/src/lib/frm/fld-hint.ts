@@ -1,6 +1,6 @@
 import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
 import { Base } from '@terse-ui/core';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 
 /**
  * A terse-ui form field hint directive.
@@ -33,8 +33,8 @@ import { Fdr } from './fdr';
   },
 })
 export class FldHint<T> extends Base {
-  /** @internal Reference to the parent field root. */
-  protected readonly fldRt = inject<Fdr<T>>(Fdr);
+  /** @internal Reference to the parent field controller. */
+  protected readonly fldRt = inject<FldCtr<T>>(FldCtr);
 
   /** The generated hint container ID. */
   readonly hintId = computed(

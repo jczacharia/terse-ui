@@ -1,6 +1,6 @@
 import { computed, Directive, inject } from '@angular/core';
 import { Base } from '@terse-ui/core';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 
 /**
  * A terse-ui form field label directive.
@@ -13,20 +13,20 @@ import { Fdr } from './fdr';
  *
  * @example
  * ```html
- * <label lbl>Email Address</label>
+ * <label fldLbl>Email Address</label>
  * ```
  *
  * @see https://www.w3.org/WAI/tutorials/forms/labels/ - W3C Form Labels Tutorial
  */
 @Directive({
-  selector: 'label[lbl]',
+  selector: 'label[fldLbl]',
   host: {
     '[attr.for]': 'fieldId()',
   },
 })
-export class Lbl<T = unknown> extends Base {
-  /** @internal Reference to the parent field root. */
-  protected readonly fldRt = inject<Fdr<T>>(Fdr);
+export class FldLbl<T = unknown> extends Base {
+  /** @internal Reference to the parent field controller. */
+  protected readonly fldRt = inject<FldCtr<T>>(FldCtr);
 
   /** The generated field ID to use for the `for` attribute. */
   readonly fieldId = computed(() => this.fldRt.fieldId());

@@ -1,7 +1,7 @@
 import { computed, Directive, inject, input } from '@angular/core';
 import { Field } from '@angular/forms/signals';
 import { Base } from '@terse-ui/core';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 
 /**
  * A terse-ui form field directive.
@@ -64,8 +64,8 @@ export class Fld<T = unknown> extends Base {
   /** @internal The Angular Signal Forms Field directive instance. */
   private readonly _field = inject<Field<T>>(Field);
 
-  /** Reference to the parent field root. */
-  readonly fldRt = inject<Fdr<T>>(Fdr);
+  /** Reference to the parent field controller. */
+  readonly fldRt = inject<FldCtr<T>>(FldCtr);
 
   /** The field tree node. */
   readonly field = computed(() => this._field.field()());
@@ -74,7 +74,7 @@ export class Fld<T = unknown> extends Base {
   readonly state = computed(() => this._field.state());
 
   /** Reference to the label directive if present. */
-  readonly lbl = computed(() => this.fldRt.lbl());
+  readonly fldLbl = computed(() => this.fldRt.fldLbl());
 
   // ─────────────────────────────────────────────────────────────────────────
   // Core State Accessors

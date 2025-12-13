@@ -2,22 +2,22 @@ import { Component, signal } from '@angular/core';
 import { email as emailValidator, Field, form, required } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { render, RenderResult } from '@testing-library/angular';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 import { Fld } from './fld';
 import { FldErr } from './fld-err';
 import { Frm } from './frm';
-import { Lbl } from './lbl';
+import { FldLbl } from './fld-lbl';
 
 describe('FldErr', () => {
   type Model = { email: string };
 
   @Component({
     selector: 'fld-err-test-harness',
-    imports: [Frm, Fdr, Lbl, Fld, FldErr, Field],
+    imports: [Frm, FldCtr, FldLbl, Fld, FldErr, Field],
     template: `
       <form [frm]="form">
-        <div fdr>
-          <label lbl>Email</label>
+        <div fldCtr>
+          <label fldLbl>Email</label>
           <input type="email" [field]="form.email" fld />
           @for (error of form.email().errors(); track $index) {
             <span [fldErr]="error">{{ error.message }}</span>
@@ -87,7 +87,7 @@ describe('FldErr', () => {
       expect(errEl.getAttribute('aria-atomic')).toBe('true');
     });
 
-    it('should have matching error ID from parent Fdr', () => {
+    it('should have matching error ID from parent FldCtr', () => {
       const fldErr = getFldErrByIndex(0);
       const errEl = getErrElementByIndex(0);
 
@@ -165,7 +165,7 @@ describe('FldErr', () => {
   });
 
   describe('field state access', () => {
-    it('should expose field state from parent Fdr', () => {
+    it('should expose field state from parent FldCtr', () => {
       const fldErr = getFldErrByIndex(0);
       expect(fldErr.state()).toBeDefined();
       expect(fldErr.state().value()).toBe('');

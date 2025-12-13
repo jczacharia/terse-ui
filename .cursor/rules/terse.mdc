@@ -75,9 +75,9 @@ packages/
 └── forms/                   # Form primitives (Angular Signal Forms)
     └── src/lib/frm/
         ├── frm.ts          # Form root directive
-        ├── fdr.ts          # Field root (orchestrator)
+        ├── fld-ctr.ts          # Field controller (orchestrator)
         ├── fld.ts          # Field input directive
-        ├── lbl.ts          # Label directive
+        ├── fld-lbl.ts          # Label directive
         ├── fld-err.ts      # Error message directive
         ├── fld-hint.ts     # Hint text directive
         └── utils.ts        # Shared utilities
@@ -118,8 +118,8 @@ export class MyDirective extends Base {
 
 | Type | Pattern | Example |
 |------|---------|---------|
-| Directive selector | Short, lowercase | `btn`, `fdr`, `fld` |
-| Class name | PascalCase, abbreviated | `Btn`, `Fdr`, `Fld` |
+| Directive selector | Short, lowercase | `btn`, `fldCtr`, `fld` |
+| Class name | PascalCase, abbreviated | `Btn`, `FldCtr`, `Fld` |
 | Input | camelCase | `disabled`, `ariaInvalid` |
 | Computed ARIA attr | `*Attr` suffix | `ariaDisabledAttr()` |
 | Data attributes | `data-*` for styling | `data-touched`, `data-invalid` |
@@ -163,7 +163,7 @@ Use the shared utility for consistent IDs:
 ```typescript
 import { generateId } from './utils';
 
-readonly rootId = signal(generateId('fdr')); // 'fdr-1', 'fdr-2', etc.
+readonly rootId = signal(generateId('fldCtr')); // 'fldCtr-1', 'fldCtr-2', etc.
 readonly fieldId = computed(() => `${this.rootId()}-field`);
 ```
 
@@ -208,7 +208,7 @@ readonly fieldId = computed(() => `${this.rootId()}-field`);
 Each directive gets its own spec file:
 ```
 fld.ts       → fld.spec.ts
-fdr.ts       → fdr.spec.ts
+fldCtr.ts       → fldCtr.spec.ts
 ```
 
 ### Test Harness Pattern
@@ -216,11 +216,11 @@ fdr.ts       → fdr.spec.ts
 ```typescript
 @Component({
   selector: 'test-harness',
-  imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
+  imports: [Frm, FldCtr, FldLbl, Fld, FldErr, FldHint, Field],
   template: `
     <form [frm]="form">
-      <div fdr>
-        <label lbl>Test Field</label>
+      <div fldCtr>
+        <label fldLbl>Test Field</label>
         <input [field]="form.value" fld />
         <span fldHint>Hint text</span>
         @for (error of form.value().errors(); track $index) {
@@ -251,7 +251,7 @@ class TestHarness {
 In dev mode, Base class auto-generates test IDs:
 ```typescript
 // Pattern: DirectiveName:element-id-or-counter
-getByTestId('Fld:fdr-1-field')
+getByTestId('Fld:fldCtr-1-field')
 queryAll('[data-testid^="Fld:"]')
 ```
 

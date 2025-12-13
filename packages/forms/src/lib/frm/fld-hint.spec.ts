@@ -2,22 +2,22 @@ import { Component, signal } from '@angular/core';
 import { Field, form } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { render, RenderResult } from '@testing-library/angular';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 import { Fld } from './fld';
 import { FldHint } from './fld-hint';
 import { Frm } from './frm';
-import { Lbl } from './lbl';
+import { FldLbl } from './fld-lbl';
 
 describe('FldHint', () => {
   type Model = { email: string };
 
   @Component({
     selector: 'fld-hint-test-harness',
-    imports: [Frm, Fdr, Lbl, Fld, FldHint, Field],
+    imports: [Frm, FldCtr, FldLbl, Fld, FldHint, Field],
     template: `
       <form [frm]="form">
-        <div fdr>
-          <label lbl>Email</label>
+        <div fldCtr>
+          <label fldLbl>Email</label>
           <input type="email" [field]="form.email" fld />
           <span fldHint>We will never share your email</span>
         </div>
@@ -31,11 +31,11 @@ describe('FldHint', () => {
 
   @Component({
     selector: 'multiple-hints-harness',
-    imports: [Frm, Fdr, Lbl, Fld, FldHint, Field],
+    imports: [Frm, FldCtr, FldLbl, Fld, FldHint, Field],
     template: `
       <form [frm]="form">
-        <div fdr>
-          <label lbl>Password</label>
+        <div fldCtr>
+          <label fldLbl>Password</label>
           <input type="password" [field]="form.password" fld />
           <span fldHint>At least 8 characters</span>
           <span fldHint>Include a number</span>
@@ -68,7 +68,7 @@ describe('FldHint', () => {
       expect(hintEl.id).toMatch(getFldHint().hintId());
     });
 
-    it('should have matching hint ID from Fdr', () => {
+    it('should have matching hint ID from FldCtr', () => {
       const fldHint = getFldHint();
       const hintEl = getHintElement();
 
@@ -117,8 +117,8 @@ describe('FldHint', () => {
     const getHintElements = () => getAllHintsDebug().map((el) => el.nativeElement as HTMLElement);
 
     const getFdr = () => {
-      const el = harness.debugElement.query(By.directive(Fdr));
-      return el.injector.get<Fdr<string>>(Fdr);
+      const el = harness.debugElement.query(By.directive(FldCtr));
+      return el.injector.get<FldCtr<string>>(FldCtr);
     };
 
     beforeEach(async () => {
@@ -126,8 +126,8 @@ describe('FldHint', () => {
     });
 
     it('should find all hint directives', () => {
-      const fdr = getFdr();
-      expect(fdr.fldHints().length).toBe(3);
+      const fldCtr = getFdr();
+      expect(fldCtr.fldHints().length).toBe(3);
     });
   });
 });

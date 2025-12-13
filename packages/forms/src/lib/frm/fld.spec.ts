@@ -2,23 +2,23 @@ import { Component, signal } from '@angular/core';
 import { email as emailValidator, Field, form, required } from '@angular/forms/signals';
 import { By } from '@angular/platform-browser';
 import { render, RenderResult } from '@testing-library/angular';
-import { Fdr } from './fdr';
+import { FldCtr } from './fld-ctr';
 import { Fld } from './fld';
 import { FldErr } from './fld-err';
 import { FldHint } from './fld-hint';
 import { Frm } from './frm';
-import { Lbl } from './lbl';
+import { FldLbl } from './fld-lbl';
 
 describe('Fld', () => {
   type Model = { email: string };
 
   @Component({
     selector: 'fld-test-harness',
-    imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
+    imports: [Frm, FldCtr, FldLbl, Fld, FldErr, FldHint, Field],
     template: `
       <form [frm]="form">
-        <div fdr>
-          <label lbl>Email</label>
+        <div fldCtr>
+          <label fldLbl>Email</label>
           <input type="email" [field]="form.email" fld />
           <span fldHint>We will never share your email</span>
           @for (error of form.email().errors(); track $index) {
