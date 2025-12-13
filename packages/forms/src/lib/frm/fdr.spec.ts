@@ -21,7 +21,9 @@ describe('Fdr', () => {
           <label lbl>Username</label>
           <input [field]="form.username" fld />
           <span fldHint>Choose a unique username</span>
-          <span fldErr></span>
+          @for (error of form.username().errors(); track $index) {
+            <span [fldErr]="error">{{ error.message }}</span>
+          }
         </div>
       </form>
     `,

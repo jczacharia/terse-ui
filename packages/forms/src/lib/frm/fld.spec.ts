@@ -21,7 +21,9 @@ describe('Fld', () => {
           <label lbl>Email</label>
           <input type="email" [field]="form.email" fld />
           <span fldHint>We will never share your email</span>
-          <span fldErr></span>
+          @for (error of form.email().errors(); track $index) {
+            <span [fldErr]="error">{{ error.message }}</span>
+          }
         </div>
       </form>
     `,

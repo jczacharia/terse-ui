@@ -25,7 +25,7 @@ import { tap } from 'rxjs/operators';
 @Directive({
   selector: 'form[frm]',
 })
-export class Frm<T> extends Base<Frm<T>> {
+export class Frm<T = unknown> extends Base {
   /** The Angular Signal Forms field tree to bind to this form. */
   readonly frm = input.required<FieldTree<T>>();
 

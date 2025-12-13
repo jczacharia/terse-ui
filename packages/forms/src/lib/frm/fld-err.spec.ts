@@ -19,9 +19,9 @@ describe('FldErr', () => {
         <div fdr>
           <label lbl>Email</label>
           <input type="email" [field]="form.email" fld />
-          <span fldErr></span>
-          <span fldErr="required">Email is required</span>
-          <span fldErr="email">Please enter a valid email</span>
+          @for (error of form.email().errors(); track $index) {
+            <span [fldErr]="error">{{ error.message }}</span>
+          }
         </div>
       </form>
     `,
@@ -38,17 +38,15 @@ describe('FldErr', () => {
 
   // Get all FldErr directives
   const getAllFldErrDebug = () => harness.debugElement.queryAll(By.directive(FldErr));
+  const getAllErrElements = () => getAllFldErrDebug().map((d) => d.nativeElement as HTMLElement);
 
-  // Get FldErr by index (0=all errors, 1=required, 2=email)
+  // Get FldErr by index
   const getFldErrByIndex = (index: number) => {
     const elements = getAllFldErrDebug();
     return elements[index]?.injector.get<FldErr<string>>(FldErr);
   };
 
-  const getErrElementByIndex = (index: number) => {
-    const elements = getAllFldErrDebug();
-    return elements[index]?.nativeElement as HTMLElement;
-  };
+  const getErrElementByIndex = (index: number) => getAllErrElements()[index];
 
   const getFldDebug = () => harness.debugElement.query(By.directive(Fld));
   const getInput = () => getFldDebug().nativeElement as HTMLInputElement;
@@ -57,18 +55,39 @@ describe('FldErr', () => {
     harness = await render(FldErrTestHarness);
   });
 
+  describe('rendering behavior', () => {
+    it('should render error elements when field has errors', () => {
+      // Field starts with empty value, so required error exists
+      const errElements = getAllErrElements();
+      expect(errElements.length).toBeGreaterThan(0);
+    });
+
+    it('should not render any errors when field is valid', async () => {
+      const input = getInput();
+
+      input.focus();
+      input.value = 'valid@email.com';
+      input.dispatchEvent(new Event('input'));
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
+
+      const errElements = getAllErrElements();
+      expect(errElements.length).toBe(0);
+    });
+  });
+
   describe('a11y attributes', () => {
-    it('should have role="alert"', () => {
+    it('should have role="alert" on error elements', () => {
       const errEl = getErrElementByIndex(0);
       expect(errEl.getAttribute('role')).toBe('alert');
     });
 
-    it('should have aria-atomic="true"', () => {
+    it('should have aria-atomic="true" on error elements', () => {
       const errEl = getErrElementByIndex(0);
       expect(errEl.getAttribute('aria-atomic')).toBe('true');
     });
 
-    it('should have matching error ID', () => {
+    it('should have matching error ID from parent Fdr', () => {
       const fldErr = getFldErrByIndex(0);
       const errEl = getErrElementByIndex(0);
 
@@ -76,137 +95,80 @@ describe('FldErr', () => {
     });
   });
 
-  describe('visibility before touch', () => {
-    it('should be hidden before touch', () => {
-      const errEl = getErrElementByIndex(0);
-      expect(errEl.style.display).toBe('none');
+  describe('error data', () => {
+    it('should expose the error kind', () => {
+      const fldErr = getFldErrByIndex(0);
+      expect(fldErr.kind()).toBe('required');
     });
 
-    it('should have aria-hidden="true" before touch', () => {
-      const errEl = getErrElementByIndex(0);
-      expect(errEl.getAttribute('aria-hidden')).toBe('true');
+    it('should expose the error message', () => {
+      const fldErr = getFldErrByIndex(0);
+      expect(fldErr.message()).toBe('Email is required');
     });
 
-    it('should not have data-visible before touch', () => {
+    it('should display the error message in content', () => {
       const errEl = getErrElementByIndex(0);
-      expect(errEl.getAttribute('data-visible')).toBeNull();
+      expect(errEl.textContent?.trim()).toBe('Email is required');
     });
   });
 
-  describe('visibility after touch when invalid', () => {
-    beforeEach(async () => {
-      const input = getInput();
-      input.focus();
-      input.blur();
-      await harness.fixture.whenStable();
-      harness.fixture.detectChanges();
-    });
+  describe('error types', () => {
+    describe('empty field (required error)', () => {
+      it('should show required error for empty field', () => {
+        const errElements = getAllErrElements();
+        expect(errElements.length).toBe(1);
 
-    it('should be visible after touch when invalid', () => {
-      const errEl = getErrElementByIndex(0);
-      expect(errEl.style.display).not.toBe('none');
-    });
-
-    it('should not have aria-hidden after touch when invalid', () => {
-      const errEl = getErrElementByIndex(0);
-      expect(errEl.getAttribute('aria-hidden')).toBeNull();
-    });
-
-    it('should have data-visible="true" after touch when invalid', () => {
-      const errEl = getErrElementByIndex(0);
-      expect(errEl.getAttribute('data-visible')).toBe('true');
-    });
-  });
-
-  describe('visibility when valid', () => {
-    beforeEach(async () => {
-      const input = getInput();
-      input.focus();
-      input.value = 'valid@email.com';
-      input.dispatchEvent(new Event('input'));
-      input.blur();
-      await harness.fixture.whenStable();
-      harness.fixture.detectChanges();
-    });
-
-    it('should be hidden when valid', () => {
-      const errEl = getErrElementByIndex(0);
-      expect(errEl.style.display).toBe('none');
-    });
-  });
-
-  describe('error filtering by kind', () => {
-    describe('empty field (required error only)', () => {
-      beforeEach(async () => {
-        const input = getInput();
-        input.focus();
-        input.blur();
-        await harness.fixture.whenStable();
-        harness.fixture.detectChanges();
-      });
-
-      it('should show required error', () => {
-        // Index 1 is the required error
-        const errEl = getErrElementByIndex(1);
-        expect(errEl.style.display).not.toBe('none');
-      });
-
-      it('should hide email format error', () => {
-        // Index 2 is the email error
-        const errEl = getErrElementByIndex(2);
-        expect(errEl.style.display).toBe('none');
+        const fldErr = getFldErrByIndex(0);
+        expect(fldErr.kind()).toBe('required');
       });
     });
 
-    describe('invalid email (email error only)', () => {
+    describe('invalid email (email error)', () => {
       beforeEach(async () => {
         const input = getInput();
         input.focus();
         input.value = 'not-an-email';
         input.dispatchEvent(new Event('input'));
-        input.blur();
         await harness.fixture.whenStable();
         harness.fixture.detectChanges();
       });
 
-      it('should hide required error (field is not empty)', () => {
-        // Index 1 is the required error
-        const errEl = getErrElementByIndex(1);
-        expect(errEl.style.display).toBe('none');
+      it('should show email error for invalid email', () => {
+        const errElements = getAllErrElements();
+        expect(errElements.length).toBe(1);
+
+        const fldErr = getFldErrByIndex(0);
+        expect(fldErr.kind()).toBe('email');
       });
 
-      it('should show email format error', () => {
-        // Index 2 is the email error
-        const errEl = getErrElementByIndex(2);
-        expect(errEl.style.display).not.toBe('none');
+      it('should display email error message', () => {
+        const errEl = getErrElementByIndex(0);
+        expect(errEl.textContent?.trim()).toBe('Please enter a valid email');
+      });
+    });
+
+    describe('valid email (no errors)', () => {
+      beforeEach(async () => {
+        const input = getInput();
+        input.focus();
+        input.value = 'valid@email.com';
+        input.dispatchEvent(new Event('input'));
+        await harness.fixture.whenStable();
+        harness.fixture.detectChanges();
+      });
+
+      it('should not render any error elements when valid', () => {
+        const errElements = getAllErrElements();
+        expect(errElements.length).toBe(0);
       });
     });
   });
 
-  describe('error messages', () => {
-    beforeEach(async () => {
-      const input = getInput();
-      input.focus();
-      input.blur();
-      await harness.fixture.whenStable();
-      harness.fixture.detectChanges();
-    });
-
-    it('should provide messages array', () => {
+  describe('field state access', () => {
+    it('should expose field state from parent Fdr', () => {
       const fldErr = getFldErrByIndex(0);
-      expect(fldErr.messages().length).toBeGreaterThan(0);
-    });
-
-    it('should provide firstMessage accessor', () => {
-      const fldErr = getFldErrByIndex(0);
-      expect(fldErr.firstMessage()).toBeDefined();
-    });
-
-    it('should provide filteredErrors for specific kind', () => {
-      // Index 1 is the required error
-      const requiredErr = getFldErrByIndex(1);
-      expect(requiredErr.filteredErrors().length).toBe(1);
-      expect(requiredErr.filteredErrors()[0].kind).toBe('required');
+      expect(fldErr.state()).toBeDefined();
+      expect(fldErr.state().value()).toBe('');
     });
   });
 });

@@ -60,7 +60,7 @@ import { Fdr } from './fdr';
     '[attr.data-readonly]': 'readonly() || null',
   },
 })
-export class Fld<T> extends Base<Fld<T>> {
+export class Fld<T = unknown> extends Base {
   /** @internal The Angular Signal Forms Field directive instance. */
   private readonly _field = inject<Field<T>>(Field);
 

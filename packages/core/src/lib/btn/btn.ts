@@ -53,7 +53,7 @@ import { Base } from '../base';
     '[attr.disabled]': 'disabledAttr()',
   },
 })
-export class Btn extends Base<Btn> {
+export class Btn extends Base {
   protected readonly focusMonitor = inject(FocusMonitor);
   private _setupFocusMonitor() {
     this.focusMonitor.monitor(this.elementRef, true);

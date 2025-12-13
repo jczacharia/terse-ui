@@ -20,7 +20,9 @@
     <label lbl>Email</label>
     <input type="email" [field]="loginForm.email" fld />
     <span fldHint>We'll never share your email</span>
-    <span fldErr></span>
+    @for (error of loginForm.email().errors(); track $index) {
+      <span [fldErr]="error">{{ error.message }}</span>
+    }
   </div>
 </form>
 ```
@@ -72,14 +74,17 @@ import { Frm, Fdr, Lbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
         <label lbl>Email</label>
         <input type="email" [field]="loginForm.email" fld />
         <span fldHint>Enter your work email</span>
-        <span fldErr="required">Email is required</span>
-        <span fldErr="email">Please enter a valid email</span>
+        @for (error of loginForm.email().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
       </div>
 
       <div fdr>
         <label lbl>Password</label>
         <input type="password" [field]="loginForm.password" fld />
-        <span fldErr></span>
+        @for (error of loginForm.password().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
       </div>
 
       <button type="submit" [disabled]="loginForm().invalid()">Sign In</button>
@@ -134,7 +139,9 @@ Container for a single form field. Orchestrates the relationship between label, 
   <label lbl>Field Label</label>
   <input [field]="form.fieldName" fld />
   <span fldHint>Helpful text</span>
-  <span fldErr></span>
+  @for (error of form.fieldName().errors(); track $index) {
+    <span [fldErr]="error">{{ error.message }}</span>
+  }
 </div>
 ```
 
@@ -225,32 +232,38 @@ The main input directive. Applies to any element with Angular's `[field]` direct
 
 ### `FldErr` — Error Messages
 
-Displays validation errors with screen reader announcements.
+Displays a single validation error with screen reader announcements. Use with Angular's `@for` to iterate over errors.
 
 ```html
-<!-- Show all errors -->
-<span fldErr></span>
-
-<!-- Show specific error by kind -->
-<span fldErr="required">This field is required</span>
-<span fldErr="email">Please enter a valid email</span>
-<span fldErr="minLength">Too short!</span>
+<!-- Display all errors with @for -->
+@for (error of form.email().errors(); track $index) {
+  <span [fldErr]="error">{{ error.message }}</span>
+}
 ```
+
+**Why `@for`?**
+
+The `@for` loop provides several advantages:
+
+- **Full control** — You decide exactly how errors render
+- **Clean DOM** — No hidden elements when valid
+- **Flexible** — Custom templates, conditional rendering, animations
+- **Type-safe** — Full access to the `ValidationError` object
 
 **Accessibility:**
 
 - `role="alert"` — Announces to screen readers immediately
 - `aria-atomic="true"` — Reads entire message, not just changes
-- Hidden until field is touched AND invalid
-- Linked via `aria-describedby` on the input
+- Proper ID for `aria-describedby` association
+- Only renders when errors exist (no hidden elements)
 
-| Signal           | Type                | Description                |
-| ---------------- | ------------------- | -------------------------- |
-| `fldErr`         | `string`            | Optional error kind filter |
-| `visible`        | `boolean`           | Whether error is displayed |
-| `filteredErrors` | `ValidationError[]` | Errors matching the filter |
-| `messages`       | `string[]`          | Error messages             |
-| `firstMessage`   | `string \| null`    | First error message        |
+| Signal    | Type                     | Description                                 |
+| --------- | ------------------------ | ------------------------------------------- |
+| `fldErr`  | `ValidationError`        | The validation error object (required)      |
+| `kind`    | `string`                 | The error kind (e.g., 'required', 'email')  |
+| `message` | `string \| undefined`    | The error message (if provided)             |
+| `errorId` | `string`                 | Generated error container ID                |
+| `state`   | `FieldState<T>`          | Current field state                         |
 
 ---
 
@@ -282,8 +295,9 @@ Descriptive help text linked to the field.
         <label lbl class="label">Username</label>
         <input [field]="userForm.username" fld class="input" autocomplete="username" />
         <span fldHint class="hint">Choose a unique username</span>
-        <span fldErr="required" class="error">Username is required</span>
-        <span fldErr="minLength" class="error">At least 3 characters</span>
+        @for (error of userForm.username().errors(); track $index) {
+          <span [fldErr]="error" class="error">{{ error.message }}</span>
+        }
       </div>
 
       <!-- Email field -->
@@ -291,7 +305,9 @@ Descriptive help text linked to the field.
         <label lbl class="label">Email</label>
         <input type="email" [field]="userForm.email" fld class="input" autocomplete="email" />
         <span fldHint class="hint">We'll send a confirmation email</span>
-        <span fldErr class="error"></span>
+        @for (error of userForm.email().errors(); track $index) {
+          <span [fldErr]="error" class="error">{{ error.message }}</span>
+        }
       </div>
 
       <!-- Password field -->
@@ -305,7 +321,9 @@ Descriptive help text linked to the field.
           autocomplete="new-password"
         />
         <span fldHint class="hint">At least 8 characters</span>
-        <span fldErr class="error"></span>
+        @for (error of userForm.password().errors(); track $index) {
+          <span [fldErr]="error" class="error">{{ error.message }}</span>
+        }
       </div>
 
       <button type="submit" [disabled]="userForm().invalid()" class="btn btn-primary">
@@ -380,14 +398,14 @@ Every form built with `@terse-ui/forms` automatically follows:
 
 ### Key A11y Features
 
-| Feature             | Implementation                  |
-| ------------------- | ------------------------------- |
-| Label Association   | `for`/`id` linking              |
-| Error Announcements | `role="alert"`                  |
-| Invalid State       | `aria-invalid="true"`           |
-| Required Fields     | `aria-required="true"`          |
-| Descriptions        | `aria-describedby`              |
-| Smart Timing        | Errors after touch, not on load |
+| Feature             | Implementation                             |
+| ------------------- | ------------------------------------------ |
+| Label Association   | `for`/`id` linking                         |
+| Error Announcements | `role="alert"`, `aria-atomic="true"`       |
+| Invalid State       | `aria-invalid="true"` (only when touched)  |
+| Required Fields     | `aria-required="true"`                     |
+| Descriptions        | `aria-describedby`                         |
+| Clean DOM           | Errors only render when they exist         |
 
 ---
 
@@ -397,7 +415,7 @@ Every form built with `@terse-ui/forms` automatically follows:
 pnpm test:forms
 ```
 
-**72 tests** covering:
+**68 tests** covering:
 
 - ID generation
 - Label-input association

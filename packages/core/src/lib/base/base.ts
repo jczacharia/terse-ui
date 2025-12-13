@@ -19,9 +19,9 @@ import type { ClassValue } from 'clsx';
 import { cn } from '../cn';
 import { getLineageFromType, Obj } from '../internal';
 
-export type BaseDynStyles<T extends Base<T>> = Record<string, (dir: T) => boolean>;
+export type BaseDynStyles<T extends Base> = Record<string, (dir: T) => boolean>;
 
-export type BaseCfg<T extends Base<T>> = {
+export type BaseCfg<T extends Base> = {
   styles?: {
     base?: ClassValue;
     dynamic?: BaseDynStyles<T>;
@@ -29,9 +29,9 @@ export type BaseCfg<T extends Base<T>> = {
 };
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const baseCfgTokens = new WeakMap<Type<Base<any>>, InjectionToken<BaseCfg<any>>>();
+const baseCfgTokens = new WeakMap<Type<Base>, InjectionToken<BaseCfg<any>>>();
 
-function getOrCreateBaseCfgToken<T extends Base<T>>(type: Type<T>): InjectionToken<BaseCfg<T>> {
+function getOrCreateBaseCfgToken<T extends Base>(type: Type<T>): InjectionToken<BaseCfg<T>> {
   let token = baseCfgTokens.get(type);
   if (!token) {
     token = new InjectionToken<BaseCfg<T>>(`BASE_CFG_${type.name}`);
@@ -40,7 +40,7 @@ function getOrCreateBaseCfgToken<T extends Base<T>>(type: Type<T>): InjectionTok
   return token;
 }
 
-export function provideBaseCfg<T extends Base<T>>(
+export function provideBaseCfg<T extends Base>(
   dirType: Type<T>,
   factory: () => BaseCfg<T>,
 ): Provider {
@@ -104,20 +104,20 @@ function generateTestId(directiveName: string, existingId?: string | null): stri
     '[class]': 'classes()',
   },
 })
-export class Base<T extends Base<T>> {
+export class Base {
   readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly injector = inject(Injector);
   readonly renderer = inject(Renderer2);
   readonly destroyRef = inject(DestroyRef);
 
   private readonly _cfg = inject(
-    getOrCreateBaseCfgToken<T>(Object.getPrototypeOf(this).constructor),
+    getOrCreateBaseCfgToken(Object.getPrototypeOf(this).constructor),
     { optional: true },
   );
 
   private readonly _stylesDynComputes: Signal<string | undefined>[] = Obj.entries(
     this._cfg?.styles?.dynamic ?? {},
-  ).map(([key, value]) => computed(() => (value(this as unknown as T) ? key : undefined)));
+  ).map(([key, value]) => computed(() => (value(this as any) ? key : undefined)));
 
   protected readonly class = input<ClassValue>('');
 

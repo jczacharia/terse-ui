@@ -37,7 +37,7 @@ import { generateId } from './utils';
 @Directive({
   selector: '[fdr]',
 })
-export class Fdr<T> extends Base<Fdr<T>> {
+export class Fdr<T = unknown> extends Base {
   /** @internal Query for the field directive. */
   protected readonly fld = contentChild.required<Fld<T>>(forwardRef(() => Fld));
 

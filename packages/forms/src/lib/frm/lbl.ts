@@ -24,7 +24,7 @@ import { Fdr } from './fdr';
     '[attr.for]': 'fieldId()',
   },
 })
-export class Lbl<T> extends Base<Lbl<T>> {
+export class Lbl<T = unknown> extends Base {
   /** @internal Reference to the parent field root. */
   protected readonly fldRt = inject<Fdr<T>>(Fdr);
 

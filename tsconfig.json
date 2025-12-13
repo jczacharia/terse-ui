@@ -5,12 +5,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@terse-ui/core/*": ["packages/core/src/lib/*", "packages/core/src/*"],
-      "@terse-ui/core": ["dist/core"],
-      "@terse-ui/forms/*": ["packages/forms/src/lib/*", "packages/forms/src/*"],
-      "@terse-ui/forms": ["dist/forms"],
+      "@terse-ui/core": ["packages/core/src/public-api.ts"],
+      "@terse-ui/forms": ["packages/forms/src/public-api.ts"],
       "@terse-ui/internal/*": ["packages/core/src/lib/internal/*"],
-      "@terse-ui/theme-air": ["./dist/terse-ui/theme-air"]
+      "@terse-ui/theme-air": ["themes/air/src/public-api.ts"]
     },
     "strict": true,
     "noImplicitOverride": true,

@@ -8,7 +8,7 @@ describe('Base', () => {
     @Directive({
       selector: '[testDirective]',
     })
-    class TestDirective extends Base<TestDirective> {}
+    class TestDirective extends Base {}
 
     @Component({
       selector: 'test-harness',
@@ -72,7 +72,7 @@ describe('Base', () => {
     @Directive({
       selector: '[utilDirective]',
     })
-    class UtilDirective extends Base<UtilDirective> {
+    class UtilDirective extends Base {
       // Expose protected methods for testing
       testGetAttr(attr: string) {
         return this.getAttr(attr);

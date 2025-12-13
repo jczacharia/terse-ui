@@ -100,7 +100,7 @@ Every terse-ui directive extends `Base`:
     '[attr.data-touched]': 'touched() || null',
   },
 })
-export class MyDirective extends Base<MyDirective> {
+export class MyDirective extends Base {
   // Inputs use input() function, NOT @Input decorator
   readonly disabled = input(false);
 
@@ -219,11 +219,13 @@ fdr.ts       → fdr.spec.ts
   imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
   template: `
     <form [frm]="form">
-      <div fdr data-testid="field-root">
+      <div fdr>
         <label lbl>Test Field</label>
-        <input [field]="form.value" fld data-testid="field-input" />
+        <input [field]="form.value" fld />
         <span fldHint>Hint text</span>
-        <span fldErr></span>
+        @for (error of form.value().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
       </div>
     </form>
   `,
@@ -231,7 +233,7 @@ fdr.ts       → fdr.spec.ts
 class TestHarness {
   readonly model = signal({ value: '' });
   readonly form = form(this.model, schema => {
-    required(schema.value);
+    required(schema.value, { message: 'Value is required' });
   });
 }
 ```

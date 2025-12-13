@@ -54,7 +54,7 @@ screen.getAllByRole('[data-testid^="Fld:"]');
 All terse-ui directives have access to:
 
 ```typescript
-class Base<T> {
+class Base {
   elementRef: ElementRef<HTMLElement>; // Native element access
   injector: Injector; // Angular injector
   renderer: Renderer2; // Angular renderer
@@ -192,7 +192,7 @@ import { Base } from '@terse-ui/core';
     '(keydown.space)': 'toggle(); $event.preventDefault()',
   },
 })
-export class MySwitch extends Base<MySwitch> {
+export class MySwitch extends Base {
   readonly checked = input(false);
 
   toggle() {

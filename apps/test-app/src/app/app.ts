@@ -1,16 +1,111 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import {
+  email,
+  Field,
+  form,
+  max,
+  maxLength,
+  min,
+  minLength,
+  required,
+} from '@angular/forms/signals';
+import { provideBaseCfg } from '@terse-ui/core';
+import { Fdr, Fld, FldErr, FldHint, Frm, Lbl } from '@terse-ui/forms';
+type Model = { name: string; email: string; age: number; birthday: Date };
 
 @Component({
   selector: 'test-root',
-  imports: [RouterOutlet],
+  imports: [Field, Fdr, Fld, FldErr, FldHint, Frm, Lbl],
+  providers: [
+    provideBaseCfg(Frm, () => ({
+      styles: {
+        base: 'flex max-w-md flex-col gap-3 p-6',
+      },
+    })),
+    provideBaseCfg(Lbl, () => ({
+      styles: {
+        base: 'block text-sm font-medium',
+      },
+    })),
+    provideBaseCfg(Fld, () => ({
+      styles: {
+        base: 'block rounded-md border border-gray-300 p-2',
+      },
+    })),
+    provideBaseCfg(FldErr, () => ({
+      styles: {
+        base: 'block text-sm text-red-500',
+      },
+    })),
+    provideBaseCfg(FldHint, () => ({
+      styles: {
+        base: 'block text-sm text-gray-500',
+      },
+    })),
+    provideBaseCfg(Fdr, () => ({
+      styles: {
+        base: 'flex flex-col gap-2',
+      },
+    })),
+  ],
   template: `
-    <h1>Welcome to {{ title() }}!</h1>
+    <form [frm]="loginForm">
+      <div fdr>
+        <label lbl>Name</label>
+        <input [field]="loginForm.name" fld />
+        <span fldHint>Enter your name</span>
+        @for (error of loginForm.name().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
+      </div>
 
-    <router-outlet />
+      <div fdr>
+        <label lbl>Email</label>
+        <input type="email" [field]="loginForm.email" fld />
+        <span fldHint>Enter your email</span>
+        @for (error of loginForm.email().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
+      </div>
+
+      <div fdr>
+        <label lbl>Age</label>
+        <input type="number" [field]="loginForm.age" fld />
+        <span fldHint>Enter your age</span>
+        @for (error of loginForm.age().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
+      </div>
+
+      <div fdr>
+        <label lbl>Birthday</label>
+        <input type="date" [field]="loginForm.birthday" fld />
+        <span fldHint>Enter your birthday</span>
+        @for (error of loginForm.birthday().errors(); track $index) {
+          <span [fldErr]="error">{{ error.message }}</span>
+        }
+      </div>
+
+      <button type="submit">Submit</button>
+    </form>
   `,
   styles: [],
 })
 export class App {
-  protected readonly title = signal('test-app');
+  readonly model = signal<Model>({
+    name: 'Jeremy',
+    email: 'test@example.com',
+    age: 30,
+    birthday: new Date(),
+  });
+  readonly loginForm = form(this.model, (path) => {
+    required(path.name, { message: 'Name is required' });
+    minLength(path.name, 3, { message: 'Name must be at least 3 characters' });
+    maxLength(path.name, 100, { message: 'Name must be less than 100 characters' });
+    email(path.email, { message: 'Please enter a valid email' });
+    required(path.age, { message: 'Age is required' });
+    min(path.age, 18, { message: 'You must be at least 18 years old' });
+    max(path.age, 100, { message: 'You must be less than 100 years old' });
+    required(path.birthday, { message: 'Birthday is required' });
+  });
 }

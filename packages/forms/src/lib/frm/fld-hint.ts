@@ -30,7 +30,7 @@ import { Fdr } from './fdr';
     '[id]': 'hintId()',
   },
 })
-export class FldHint<T> extends Base<FldHint<T>> {
+export class FldHint<T> extends Base {
   /** @internal Reference to the parent field root. */
   protected readonly fldRt = inject<Fdr<T>>(Fdr);
 
