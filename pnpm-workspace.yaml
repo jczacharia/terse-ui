@@ -1,7 +1,9 @@
-autoInstallPeers: true
+packages:
+  - 'packages/*'
+  - 'apps/*'
 
 onlyBuiltDependencies:
-  - '@swc/core'
+  - '@parcel/watcher'
   - esbuild
   - lmdb
-  - nx
+  - msgpackr-extract

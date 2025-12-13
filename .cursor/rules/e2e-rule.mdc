@@ -1,5 +1,0 @@
----
-alwaysApply: false
----
-
-Always use the `CI=true` environment variable when running e2e tests.

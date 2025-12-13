@@ -2,7 +2,12 @@
   "name": "@terse-ui/theme-air",
   "version": "0.0.1",
   "peerDependencies": {
-    "@terse-ui/core": "workspace:*"
+    "@angular/common": "^21.1.0-next.0",
+    "@angular/core": "^21.1.0-next.0",
+    "@terse-ui/core": "^0.0.1"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
   },
   "sideEffects": false
 }

@@ -6,7 +6,7 @@
   "semi": true,
   "trailingComma": "all",
   "plugins": ["prettier-plugin-organize-imports", "prettier-plugin-tailwindcss"],
-  "tailwindFunctions": ["clsx", "cva", "cx", "cn"],
+  "tailwindFunctions": ["clsx", "cva", "cx", "cn", "provideBaseCfg"],
   "tailwindAttributes": ["cn", "class", "className"],
   "overrides": [
     {

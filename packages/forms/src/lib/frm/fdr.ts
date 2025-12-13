@@ -1,0 +1,120 @@
+import {
+  computed,
+  contentChild,
+  contentChildren,
+  Directive,
+  forwardRef,
+  signal,
+} from '@angular/core';
+import { Base } from '@terse-ui/core';
+import { Fld } from './fld';
+import { FldErr } from './fld-err';
+import { FldHint } from './fld-hint';
+import { Lbl } from './lbl';
+import { generateId } from './utils';
+
+/**
+ * A terse-ui form field root directive.
+ *
+ * Acts as the orchestrator for a form field, connecting the label, input,
+ * error messages, and hint text with proper ARIA relationships.
+ *
+ * ## A11y Features
+ * - Generates unique IDs for the field, errors, and hints
+ * - Provides `aria-describedby` values to child directives
+ * - Coordinates state between label and field
+ *
+ * @example
+ * ```html
+ * <div fdr>
+ *   <label lbl>Username</label>
+ *   <input [field]="form.username" fld />
+ *   <span fldHint>Choose a unique username</span>
+ *   <span fldErr></span>
+ * </div>
+ * ```
+ */
+@Directive({
+  selector: '[fdr]',
+})
+export class Fdr<T> extends Base<Fdr<T>> {
+  /** @internal Query for the field directive. */
+  protected readonly fld = contentChild.required<Fld<T>>(forwardRef(() => Fld));
+
+  /** Query for the optional label directive. */
+  readonly lbl = contentChild<Lbl<T>>(forwardRef(() => Lbl));
+
+  /** Query for all error directives. */
+  readonly errors = contentChildren<FldErr<T>>(forwardRef(() => FldErr));
+
+  /** Query for all hint directives. */
+  readonly hints = contentChildren<FldHint<T>>(forwardRef(() => FldHint));
+
+  /** Unique ID for this field root - used to generate child IDs. */
+  readonly rootId = signal(generateId('fdr'));
+
+  /** Generated ID for the field input. */
+  readonly fieldId = computed(() => `${this.rootId()}-field`);
+
+  /** Generated ID for the error container. */
+  readonly errorId = computed(() => `${this.rootId()}-error`);
+
+  /** Generated ID for the hint container. */
+  readonly hintId = computed(() => `${this.rootId()}-hint`);
+
+  /** The field tree node for this field. */
+  readonly field = computed(() => this.fld().field());
+
+  /** The current state of the field. */
+  readonly state = computed(() => this.fld().state());
+
+  /** The current value of the field. */
+  readonly value = computed(() => this.state().value());
+
+  /** Whether the field is currently invalid. */
+  readonly invalid = computed(() => this.state().invalid());
+
+  /** Whether the field is currently valid. */
+  readonly valid = computed(() => this.state().valid());
+
+  /** Whether the field has been touched (focused and blurred). */
+  readonly touched = computed(() => this.state().touched());
+
+  /** Whether the field has been modified by the user. */
+  readonly dirty = computed(() => this.state().dirty());
+
+  /** Whether the field is disabled. */
+  readonly disabled = computed(() => this.state().disabled());
+
+  /** Whether the field is readonly. */
+  readonly readonly = computed(() => this.state().readonly());
+
+  /** All validation errors for this field. */
+  readonly fieldErrors = computed(() => this.state().errors());
+
+  /**
+   * Whether to show errors - typically when invalid AND touched.
+   * This prevents showing errors before the user has interacted with the field.
+   */
+  readonly showErrors = computed(() => this.invalid() && this.touched());
+
+  /**
+   * Computed `aria-describedby` value that combines hint and error IDs.
+   * Only includes error ID when errors should be shown.
+   */
+  readonly ariaDescribedBy = computed(() => {
+    const ids: string[] = [];
+
+    // Always include hint if present
+    if (this.hints().length > 0) {
+      ids.push(this.hintId());
+    }
+
+    // Only include error ID when errors are visible
+    if (this.showErrors() && this.errors().length > 0) {
+      ids.push(this.errorId());
+    }
+
+    return ids.length > 0 ? ids.join(' ') : null;
+  });
+}

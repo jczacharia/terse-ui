@@ -4,7 +4,7 @@
   "tailwindCSS.classFunctions": ["clsx", "cva", "cx", "cn", "provideBaseCfg"],
   "tailwindCSS.experimental.classRegex": [
     "(?:class|className)\\s*[=:]\\s*['\"`]([^'\"`]*)['\"`]",
-    "(?:cva|cn|cx|clsx|useCnObj|provideBaseCfg)\\s*\\([^)]*['\"`]([^'\"`]*)['\"`]"
+    "(?:cva|cn|cx|clsx|provideBaseCfg)\\s*\\([^)]*['\"`]([^'\"`]*)['\"`]"
   ],
   "typescript.preferences.autoImportFileExcludePatterns": [],
   "typescript.preferences.importModuleSpecifier": "project-relative",

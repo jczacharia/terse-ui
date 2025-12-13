@@ -1,0 +1,338 @@
+---
+description: Guidelines for contributing to terse-ui - the accessible, unstyled Angular UI library
+globs:
+  - "packages/**/*.ts"
+  - "packages/**/*.html"
+  - "apps/**/*.ts"
+  - "apps/**/*.html"
+alwaysApply: true
+---
+
+# terse-ui Development Guidelines
+
+## 🎯 Project Vision
+
+**terse-ui** is a headless UI primitives library for Angular. We provide the accessibility layer so developers can focus on their design system.
+
+### Core Principles
+
+1. **Terse** — Minimal API surface. Short selectors. Zero boilerplate.
+2. **Accessible** — WCAG 2.1 AA compliant. WAI-ARIA patterns. Screen reader tested.
+3. **Unstyled** — No CSS. No opinions. Data attributes for styling hooks.
+4. **Modern Angular** — Signals, standalone components, Angular 21+ features.
+
+---
+
+## 🔍 MANDATORY: Research Before Implementation
+
+### Angular Signal Forms
+
+Before implementing or modifying ANY form-related code, you MUST use the Angular CLI MCP server to understand the latest Angular Signal Forms API:
+
+```
+mcp_angular-cli_search_documentation
+mcp_angular-cli_find_examples
+mcp_angular-cli_get_best_practices
+```
+
+**Key concepts to understand:**
+- `form()` function and `FieldTree`
+- `Field` directive and `FieldState`
+- State signals: `valid()`, `invalid()`, `touched()`, `dirty()`, `errors()`
+- Availability: `disabled()`, `hidden()`, `readonly()`
+- Validation: `required()`, `email()`, `minLength()`, etc.
+
+Always check Angular 21+ documentation — Signal Forms are NEW and constantly evolving.
+
+### Accessibility Standards
+
+Before implementing or modifying ANY component, you MUST use the a11y MCP server to verify accessibility patterns:
+
+```
+mcp_a11y-accessibility_test_html_string
+mcp_a11y-accessibility_check_aria_attributes
+mcp_a11y-accessibility_check_color_contrast
+```
+
+**Key resources to reference:**
+- WAI-ARIA Authoring Practices: https://www.w3.org/WAI/ARIA/apg/
+- WCAG 2.1 Guidelines: https://www.w3.org/WAI/WCAG21/quickref/
+- MDN ARIA documentation
+
+---
+
+## 📁 Project Structure
+
+```
+packages/
+├── core/                    # Core primitives
+│   └── src/lib/
+│       ├── base/           # Base directive all components extend
+│       ├── btn/            # Accessible button primitive
+│       ├── cn/             # Class name utility (clsx + tailwind-merge)
+│       └── internal/       # Internal utilities (not exported)
+│
+└── forms/                   # Form primitives (Angular Signal Forms)
+    └── src/lib/frm/
+        ├── frm.ts          # Form root directive
+        ├── fdr.ts          # Field root (orchestrator)
+        ├── fld.ts          # Field input directive
+        ├── lbl.ts          # Label directive
+        ├── fld-err.ts      # Error message directive
+        ├── fld-hint.ts     # Hint text directive
+        └── utils.ts        # Shared utilities
+```
+
+---
+
+## 🧩 Code Patterns
+
+### Directive Structure
+
+Every terse-ui directive extends `Base`:
+
+```typescript
+@Directive({
+  selector: '[myDirective]',
+  host: {
+    // Host bindings go here, NOT @HostBinding decorators
+    '[attr.aria-disabled]': 'ariaDisabledAttr()',
+    '[attr.data-touched]': 'touched() || null',
+  },
+})
+export class MyDirective extends Base<MyDirective> {
+  // Inputs use input() function, NOT @Input decorator
+  readonly disabled = input(false);
+
+  // Computed signals for derived state
+  readonly ariaDisabledAttr = computed(() =>
+    this.disabled() ? 'true' : null
+  );
+
+  // Use inject() for dependencies
+  private readonly focusMonitor = inject(FocusMonitor);
+}
+```
+
+### Naming Conventions
+
+| Type | Pattern | Example |
+|------|---------|---------|
+| Directive selector | Short, lowercase | `btn`, `fdr`, `fld` |
+| Class name | PascalCase, abbreviated | `Btn`, `Fdr`, `Fld` |
+| Input | camelCase | `disabled`, `ariaInvalid` |
+| Computed ARIA attr | `*Attr` suffix | `ariaDisabledAttr()` |
+| Data attributes | `data-*` for styling | `data-touched`, `data-invalid` |
+
+### ARIA Attribute Patterns
+
+1. **Return `null` to remove attribute**, not `false`:
+   ```typescript
+   // ✅ Correct
+   readonly ariaInvalidAttr = computed(() =>
+     this.invalid() ? 'true' : null
+   );
+
+   // ❌ Wrong - will render aria-invalid="false"
+   readonly ariaInvalidAttr = computed(() =>
+     this.invalid()
+   );
+   ```
+
+2. **Show errors only after user interaction:**
+   ```typescript
+   readonly showErrors = computed(() =>
+     this.invalid() && this.touched()
+   );
+   ```
+
+3. **Link related elements via aria-describedby:**
+   ```typescript
+   readonly ariaDescribedBy = computed(() => {
+     const ids = [];
+     if (this.hasHint()) ids.push(this.hintId());
+     if (this.showErrors()) ids.push(this.errorId());
+     return ids.length ? ids.join(' ') : null;
+   });
+   ```
+
+### ID Generation
+
+Use the shared utility for consistent IDs:
+
+```typescript
+import { generateId } from './utils';
+
+readonly rootId = signal(generateId('fdr')); // 'fdr-1', 'fdr-2', etc.
+readonly fieldId = computed(() => `${this.rootId()}-field`);
+```
+
+---
+
+## ♿ Accessibility Requirements
+
+### Every Interactive Component MUST Have:
+
+1. **Keyboard Support**
+   - Focusable (`tabindex="0"` for custom elements)
+   - Enter/Space activation for buttons
+   - Arrow keys for navigation (when applicable)
+
+2. **Screen Reader Support**
+   - Proper `role` when semantic element not used
+   - `aria-label` or visible label
+   - `aria-describedby` for hints/errors
+   - `aria-invalid` for validation state
+
+3. **Focus Management**
+   - Visible focus indicator (leave to consumer CSS)
+   - Logical focus order
+   - Focus trap for modals (when applicable)
+
+### Form Fields MUST Have:
+
+| Feature | Implementation |
+|---------|----------------|
+| Label association | `for`/`id` attributes |
+| Error announcement | `role="alert"` on error container |
+| Required indication | `aria-required="true"` |
+| Invalid state | `aria-invalid="true"` (only when touched) |
+| Descriptions | `aria-describedby` for hints + errors |
+
+---
+
+## 🧪 Testing Patterns
+
+### File Structure
+
+Each directive gets its own spec file:
+```
+fld.ts       → fld.spec.ts
+fdr.ts       → fdr.spec.ts
+```
+
+### Test Harness Pattern
+
+```typescript
+@Component({
+  selector: 'test-harness',
+  imports: [Frm, Fdr, Lbl, Fld, FldErr, FldHint, Field],
+  template: `
+    <form [frm]="form">
+      <div fdr data-testid="field-root">
+        <label lbl>Test Field</label>
+        <input [field]="form.value" fld data-testid="field-input" />
+        <span fldHint>Hint text</span>
+        <span fldErr></span>
+      </div>
+    </form>
+  `,
+})
+class TestHarness {
+  readonly model = signal({ value: '' });
+  readonly form = form(this.model, schema => {
+    required(schema.value);
+  });
+}
+```
+
+### Test Categories
+
+1. **ID Generation** — Verify unique IDs are generated
+2. **ARIA Attributes** — Check all accessibility attributes
+3. **State Changes** — Verify behavior after user interaction
+4. **Error Display** — Check timing of error visibility
+5. **Label Association** — Verify for/id linkage
+
+### Using data-testid
+
+In dev mode, Base class auto-generates test IDs:
+```typescript
+// Pattern: DirectiveName:element-id-or-counter
+getByTestId('Fld:fdr-1-field')
+queryAll('[data-testid^="Fld:"]')
+```
+
+---
+
+## 📝 Documentation Requirements
+
+### JSDoc for Public APIs
+
+```typescript
+/**
+ * A terse-ui form field directive.
+ *
+ * Extends Angular Signal Forms {@link Field} with accessibility attributes.
+ *
+ * ## A11y Features
+ * - `aria-invalid` - Indicates validation errors (only when touched)
+ * - `aria-describedby` - Links to hints and error messages
+ *
+ * @example
+ * ```html
+ * <input [field]="form.email" fld />
+ * ```
+ *
+ * @see https://www.w3.org/WAI/tutorials/forms/validation/
+ */
+```
+
+### README Updates
+
+When adding new features, update:
+1. Package README with API documentation
+2. Main README if it's a significant feature
+
+---
+
+## 🚫 Anti-Patterns to Avoid
+
+### DON'T:
+- Use `@Input()` decorator — use `input()` function
+- Use `@HostBinding` — use `host` object in decorator
+- Use `*ngIf` — use `@if` control flow
+- Add CSS — library is unstyled
+- Use `NgModule` — standalone only
+- Set `aria-invalid="false"` — return `null` instead
+- Show errors before touch — wait for user interaction
+
+### DO:
+- Extend `Base` for all directives
+- Use signals for all state
+- Use `computed()` for derived values
+- Return `null` to remove ARIA attributes
+- Generate unique IDs for a11y associations
+- Test all ARIA attributes
+- Document with JSDoc and examples
+
+---
+
+## 🔧 Development Commands
+
+```bash
+# Install
+pnpm install
+
+# Test packages
+pnpm test:core
+pnpm test:forms
+
+# Build libraries
+ng build @terse-ui/core
+ng build @terse-ui/forms
+
+# Format code
+pnpm format
+```
+
+---
+
+## 📚 Reference Links
+
+- [Angular Signal Forms](https://angular.dev/guide/forms/signals)
+- [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/)
+- [WCAG 2.1 Quick Reference](https://www.w3.org/WAI/WCAG21/quickref/)
+- [MDN ARIA States and Properties](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Attributes)
+- [Radix UI](https://radix-ui.com) — Inspiration for unstyled approach
+- [React Aria](https://react-spectrum.adobe.com/react-aria/) — Adobe's a11y hooks

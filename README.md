@@ -1,82 +1,263 @@
-# TerseUi
+# terse-ui
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+> **Accessible. Unstyled. Terse.** — The headless UI primitives library for Angular.
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is almost ready ✨.
+[![Angular](https://img.shields.io/badge/Angular-21+-DD0031?style=flat-square&logo=angular)](https://angular.dev)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+[![A11y](https://img.shields.io/badge/WCAG-2.1_AA-green?style=flat-square)](https://www.w3.org/WAI/WCAG21/quickref/)
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+---
 
-## Finish your CI setup
+## Why terse-ui?
 
-[Click here to finish setting up your workspace!](https://cloud.nx.app/connect/li11bGVX9E)
+Building accessible web applications shouldn't require a PhD in ARIA specifications. And you shouldn't have to fight against opinionated styling when you have your own design system.
 
+**terse-ui** gives you the building blocks — not the building. We handle the complex accessibility patterns, keyboard navigation, and ARIA attributes so you can focus on what makes your app unique.
 
-## Run tasks
+```html
+<!-- That's it. Accessible button with custom styling. -->
+<button btn class="my-fancy-button">Click me</button>
 
-To run the dev server for your app, use:
-
-```sh
-npx nx serve test-app
+<!-- Full a11y form with zero configuration -->
+<form [frm]="loginForm">
+  <div fdr>
+    <label lbl>Email</label>
+    <input [field]="loginForm.email" fld />
+    <span fldHint>We'll never share your email</span>
+    <span fldErr></span>
+  </div>
+</form>
 ```
 
-To create a production bundle:
+---
 
-```sh
-npx nx build test-app
+## Philosophy
+
+### 🎯 Terse by Design
+
+Every API is crafted for minimal ceremony. Short selectors. Sensible defaults. No boilerplate.
+
+```html
+<!-- terse-ui -->
+<button btn>Save</button>
+
+<!-- vs. the typical approach -->
+<button
+  type="button"
+  role="button"
+  tabindex="0"
+  [attr.aria-disabled]="isDisabled"
+  (keydown.enter)="onClick($event)"
+  (keydown.space)="onClick($event)"
+>
+  Save
+</button>
 ```
 
-To see all available targets to run for a project, run:
+### ♿ Accessibility First
 
-```sh
-npx nx show project test-app
+Every component follows [WAI-ARIA](https://www.w3.org/WAI/ARIA/apg/) best practices out of the box:
+
+- **Semantic HTML** — Uses the right elements for the right job
+- **Keyboard Navigation** — Full keyboard support, focus management
+- **Screen Readers** — Proper ARIA attributes, live regions, announcements
+- **WCAG 2.1 AA** — Meets accessibility guidelines by default
+
+### 🎨 Completely Unstyled
+
+Zero CSS. Zero opinions. Your design system, your rules.
+
+We provide data attributes for state-based styling:
+
+```css
+/* Style your own way */
+[data-invalid] {
+  border-color: red;
+}
+[data-touched][data-valid] {
+  border-color: green;
+}
+[data-disabled] {
+  opacity: 0.5;
+}
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+### 🚀 Angular 21+ & Signal Forms
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+Built for modern Angular with:
 
-## Add new projects
+- **Standalone components** — No NgModules required
+- **Signal-based state** — Reactive, fine-grained updates
+- **Angular Signal Forms** — First-class support for the new forms API
+- **OnPush ready** — Optimized for performance
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+---
 
-Use the plugin's generator to create new projects.
+## Packages
 
-To generate a new application, use:
+| Package                               | Description                                              |
+| ------------------------------------- | -------------------------------------------------------- |
+| [`@terse-ui/core`](./packages/core)   | Core primitives: buttons, base directive, utilities      |
+| [`@terse-ui/forms`](./packages/forms) | Accessible form components built on Angular Signal Forms |
 
-```sh
-npx nx g @nx/angular:app demo
+---
+
+## Quick Start
+
+```bash
+# Install the packages you need
+npm install @terse-ui/core @terse-ui/forms
 ```
 
-To generate a new library, use:
+```typescript
+import { Btn } from '@terse-ui/core';
+import { Frm, Fdr, Lbl, Fld, FldErr, FldHint } from '@terse-ui/forms';
 
-```sh
-npx nx g @nx/angular:lib mylib
+@Component({
+  imports: [Btn, Frm, Fdr, Lbl, Fld, FldErr, FldHint],
+  template: `
+    <form [frm]="loginForm">
+      <div fdr>
+        <label lbl>Email</label>
+        <input type="email" [field]="loginForm.email" fld />
+        <span fldHint>Enter your work email</span>
+        <span fldErr></span>
+      </div>
+
+      <button btn type="submit" [disabled]="loginForm().invalid()">Sign In</button>
+    </form>
+  `,
+})
+export class LoginComponent {
+  model = signal({ email: '' });
+  loginForm = form(this.model, (schema) => {
+    required(schema.email);
+    email(schema.email);
+  });
+}
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+---
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Features at a Glance
 
+### 🔘 Buttons (`@terse-ui/core`)
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```html
+<!-- Works on any element -->
+<button btn>Native button</button>
+<a btn href="/page">Link button</a>
+<div btn>Custom element button</div>
 
-## Install Nx Console
+<!-- Accessible disabled states -->
+<button btn [disabled]="true">Disabled</button>
+<button btn [disabled]="true" [disabledInteractive]="true">
+  Focusable when disabled (for tooltips)
+</button>
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+### 📝 Forms (`@terse-ui/forms`)
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+```html
+<form [frm]="userForm">
+  <!-- Each field root orchestrates a11y relationships -->
+  <div fdr>
+    <!-- Label auto-links to input via for/id -->
+    <label lbl>Username</label>
 
-## Useful links
+    <!-- Input gets aria-invalid, aria-describedby, aria-required -->
+    <input [field]="userForm.username" fld />
 
-Learn more:
+    <!-- Hints are always visible, linked via aria-describedby -->
+    <span fldHint>Choose a unique username</span>
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+    <!-- Errors appear after touch, announced via role="alert" -->
+    <span fldErr></span>
 
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+    <!-- Or show specific errors -->
+    <span fldErr="required">Username is required</span>
+    <span fldErr="minLength">At least 3 characters</span>
+  </div>
+</form>
+```
+
+### 🧪 Testing Support
+
+In development mode, all terse-ui components get predictable `data-testid` attributes:
+
+```typescript
+// Pattern: DirectiveName:element-id-or-counter
+getByTestId('Fld:fdr-1-field');
+getByTestId('Btn:submit-button');
+
+// Select all instances of a directive
+queryAll('[data-testid^="Fld:"]');
+```
+
+---
+
+## Comparison
+
+| Feature              | terse-ui | Angular Material | PrimeNG     |
+| -------------------- | -------- | ---------------- | ----------- |
+| Unstyled/Headless    | ✅       | ❌               | ❌          |
+| Signal Forms Support | ✅       | ❌               | ❌          |
+| Bundle Size          | Tiny     | Large            | Large       |
+| A11y Built-in        | ✅       | ✅               | Partial     |
+| Learning Curve       | Minimal  | Moderate         | Moderate    |
+| Customization        | Complete | Theme-based      | Theme-based |
+
+---
+
+## Inspired By
+
+- [Radix UI](https://radix-ui.com) — Unstyled, accessible React primitives
+- [Headless UI](https://headlessui.com) — Completely unstyled components
+- [Angular CDK](https://material.angular.io/cdk) — Low-level Angular utilities
+- [React Aria](https://react-spectrum.adobe.com/react-aria/) — Adobe's accessibility hooks
+
+---
+
+## Development
+
+```bash
+# Install dependencies
+pnpm install
+
+# Run tests
+pnpm test:core
+pnpm test:forms
+
+# Build libraries
+ng build @terse-ui/core
+ng build @terse-ui/forms
+```
+
+---
+
+## Contributing
+
+We welcome contributions! Whether it's:
+
+- 🐛 Bug reports
+- 💡 Feature requests
+- 📖 Documentation improvements
+- 🔧 Code contributions
+
+Please read our contributing guidelines before submitting a PR.
+
+---
+
+## License
+
+MIT © terse-ui contributors
+
+---
+
+<p align="center">
+  <strong>Build accessible Angular apps without the complexity.</strong>
+  <br>
+  <a href="./packages/core">Core Docs</a> · 
+  <a href="./packages/forms">Forms Docs</a> · 
+  <a href="https://github.com/your-repo/issues">Report Bug</a>
+</p>

@@ -1,11 +1,16 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
-  selector: 'app-root',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'test-root',
   imports: [RouterOutlet],
-  host: { class: 'contents' },
-  template: ` <router-outlet /> `,
+  template: `
+    <h1>Welcome to {{ title() }}!</h1>
+
+    <router-outlet />
+  `,
+  styles: [],
 })
-export class App {}
+export class App {
+  protected readonly title = signal('test-app');
+}

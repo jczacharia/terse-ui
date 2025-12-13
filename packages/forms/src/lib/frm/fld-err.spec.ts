@@ -1,0 +1,202 @@
+import { Component, signal } from '@angular/core';
+import { email as emailValidator, Field, form, required } from '@angular/forms/signals';
+import { By } from '@angular/platform-browser';
+import { render, RenderResult } from '@testing-library/angular';
+import { Fdr } from './fdr';
+import { Fld } from './fld';
+import { FldErr } from './fld-err';
+import { Frm } from './frm';
+import { Lbl } from './lbl';
+
+describe('FldErr', () => {
+  type Model = { email: string };
+
+  @Component({
+    selector: 'fld-err-test-harness',
+    imports: [Frm, Fdr, Lbl, Fld, FldErr, Field],
+    template: `
+      <form [frm]="form">
+        <div fdr>
+          <label lbl>Email</label>
+          <input type="email" [field]="form.email" fld data-testid="email-input" />
+          <span fldErr data-testid="all-errors"></span>
+          <span fldErr="required" data-testid="required-error">Email is required</span>
+          <span fldErr="email" data-testid="email-error">Please enter a valid email</span>
+        </div>
+      </form>
+    `,
+  })
+  class FldErrTestHarness {
+    readonly model = signal<Model>({ email: '' });
+    readonly form = form(this.model, (schema) => {
+      required(schema.email, { message: 'Email is required' });
+      emailValidator(schema.email, { message: 'Please enter a valid email' });
+    });
+  }
+
+  let harness: RenderResult<FldErrTestHarness>;
+
+  const getErrElement = (testId: string) =>
+    harness.debugElement.query(By.css(`[data-testid="${testId}"]`))?.nativeElement as HTMLElement;
+
+  const getFldErr = (testId: string) => {
+    const el = harness.debugElement.query(By.css(`[data-testid="${testId}"]`));
+    return el.injector.get<FldErr<string>>(FldErr);
+  };
+
+  const getInputElement = () =>
+    harness.debugElement.query(By.css('[data-testid="email-input"]'))
+      .nativeElement as HTMLInputElement;
+
+  beforeEach(async () => {
+    harness = await render(FldErrTestHarness);
+  });
+
+  describe('a11y attributes', () => {
+    it('should have role="alert"', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.getAttribute('role')).toBe('alert');
+    });
+
+    it('should have aria-atomic="true"', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.getAttribute('aria-atomic')).toBe('true');
+    });
+
+    it('should have matching error ID', () => {
+      const fldErr = getFldErr('all-errors');
+      const errEl = getErrElement('all-errors');
+
+      expect(errEl.id).toBe(fldErr.errorId());
+    });
+  });
+
+  describe('visibility before touch', () => {
+    it('should be hidden before touch', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.style.display).toBe('none');
+    });
+
+    it('should have aria-hidden="true" before touch', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('should not have data-visible before touch', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.getAttribute('data-visible')).toBeNull();
+    });
+  });
+
+  describe('visibility after touch when invalid', () => {
+    beforeEach(async () => {
+      const input = getInputElement();
+      input.focus();
+      input.blur();
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
+    });
+
+    it('should be visible after touch when invalid', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.style.display).not.toBe('none');
+    });
+
+    it('should not have aria-hidden after touch when invalid', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.getAttribute('aria-hidden')).toBeNull();
+    });
+
+    it('should have data-visible="true" after touch when invalid', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.getAttribute('data-visible')).toBe('true');
+    });
+  });
+
+  describe('visibility when valid', () => {
+    beforeEach(async () => {
+      const input = getInputElement();
+      input.focus();
+      input.value = 'valid@email.com';
+      input.dispatchEvent(new Event('input'));
+      input.blur();
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
+    });
+
+    it('should be hidden when valid', () => {
+      const errEl = getErrElement('all-errors');
+      expect(errEl.style.display).toBe('none');
+    });
+  });
+
+  describe('error filtering by kind', () => {
+    describe('empty field (required error only)', () => {
+      beforeEach(async () => {
+        const input = getInputElement();
+        input.focus();
+        input.blur();
+        await harness.fixture.whenStable();
+        harness.fixture.detectChanges();
+      });
+
+      it('should show required error', () => {
+        const errEl = getErrElement('required-error');
+        expect(errEl.style.display).not.toBe('none');
+      });
+
+      it('should hide email format error', () => {
+        const errEl = getErrElement('email-error');
+        expect(errEl.style.display).toBe('none');
+      });
+    });
+
+    describe('invalid email (email error only)', () => {
+      beforeEach(async () => {
+        const input = getInputElement();
+        input.focus();
+        input.value = 'not-an-email';
+        input.dispatchEvent(new Event('input'));
+        input.blur();
+        await harness.fixture.whenStable();
+        harness.fixture.detectChanges();
+      });
+
+      it('should hide required error (field is not empty)', () => {
+        const errEl = getErrElement('required-error');
+        expect(errEl.style.display).toBe('none');
+      });
+
+      it('should show email format error', () => {
+        const errEl = getErrElement('email-error');
+        expect(errEl.style.display).not.toBe('none');
+      });
+    });
+  });
+
+  describe('error messages', () => {
+    beforeEach(async () => {
+      const input = getInputElement();
+      input.focus();
+      input.blur();
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
+    });
+
+    it('should provide messages array', () => {
+      const fldErr = getFldErr('all-errors');
+      expect(fldErr.messages().length).toBeGreaterThan(0);
+    });
+
+    it('should provide firstMessage accessor', () => {
+      const fldErr = getFldErr('all-errors');
+      expect(fldErr.firstMessage()).toBeDefined();
+    });
+
+    it('should provide filteredErrors for specific kind', () => {
+      const requiredErr = getFldErr('required-error');
+      expect(requiredErr.filteredErrors().length).toBe(1);
+      expect(requiredErr.filteredErrors()[0].kind).toBe('required');
+    });
+  });
+});
